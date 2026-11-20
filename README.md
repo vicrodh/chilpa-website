@@ -78,6 +78,21 @@ shown side by side, `output-indicator` and `hifi-wizard`, are cropped to the sam
 | `immersive` | Immersive view: synced lyrics beside the cover, over a background taken from it |
 | `settings-privacy` | Settings › Integrations with offline mode on and the integrations it turns off |
 
+## Genre images
+
+`public/genre-art/v1/` holds the default images Chilpa shows for its genres:
+`<key>/card.webp` (1024×1024, drawn in a circle) and `<key>/header.webp`
+(2400×600, the banner of the genre page) for each of the 1,182 genres of the
+app's taxonomy. `index.json` lists every genre with its key, the digest and
+size of both files and the photo's author, license and source; `CREDITS.md`
+is the same list for people. The app carries a copy of the index, downloads a
+file the first time a genre is shown, checks it against the digest and keeps it
+in its artwork cache.
+
+A published file never changes. A new set goes in `v2/`, next to `v1/`, so the
+versions of the app that read `v1/` keep working; `v1/` is removed only when no
+supported version reads it.
+
 ## Deploy
 
 `.github/workflows/deploy.yml` builds with `--strict` and deploys `dist/` to
@@ -137,6 +152,7 @@ other static host works with the same `dist/`.
 | `src/pages.mjs` | the language pages, the language chooser at `/` and `404.html` |
 | `src/assets/` | the stylesheet and the one script (theme, language, download buttons, contents, changelog range, copy) |
 | `public/brand/` | lockups, icon and Open Graph image, from the Chilpa brand files |
+| `public/genre-art/` | the genre images the app downloads, by version |
 | `scripts/build.mjs` | the build |
 
 Inter and Tabler Icons come from npm and are served by the site: the font as a
