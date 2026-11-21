@@ -81,10 +81,40 @@ export const formats = [
 // platform's recommended package to the store.
 export const stores = [
   { id: 'flathub', platform: 'linux', label: 'Flathub', icon: 'package', command: null, enabled: false },
+  {
+    id: 'flatpak',
+    platform: 'linux',
+    label: 'Flatpak',
+    icon: 'package',
+    // Through pkgs.chilpa.app, which counts the request and redirects to flatpak.chilpa.app.
+    command: 'flatpak install --user https://pkgs.chilpa.app/flatpak/app.chilpa.Chilpa.flatpakref',
+    enabled: true,
+  },
   { id: 'snap', platform: 'linux', label: 'Snap', icon: 'box', command: null, enabled: false },
-  { id: 'aur', platform: 'linux', label: 'AUR', icon: 'terminal-2', command: null, enabled: false },
-  { id: 'apt', platform: 'linux', label: 'APT', icon: 'server', command: null, enabled: false },
-  { id: 'dnf', platform: 'linux', label: 'DNF', icon: 'server', command: null, enabled: false },
+  { id: 'aur', platform: 'linux', label: 'AUR', icon: 'terminal-2', command: 'yay -S chilpa-bin', enabled: true },
+  {
+    id: 'apt',
+    platform: 'linux',
+    label: 'APT',
+    icon: 'server',
+    command: [
+      'sudo curl -fsSL https://pkgs.chilpa.app/chilpa.gpg -o /usr/share/keyrings/chilpa.gpg',
+      "echo 'deb [signed-by=/usr/share/keyrings/chilpa.gpg] https://pkgs.chilpa.app/apt stable main' | sudo tee /etc/apt/sources.list.d/chilpa.list",
+      'sudo apt update && sudo apt install chilpa',
+    ].join('\n'),
+    enabled: true,
+  },
+  {
+    id: 'dnf',
+    platform: 'linux',
+    label: 'DNF',
+    icon: 'server',
+    command: [
+      'sudo curl -fsSL https://pkgs.chilpa.app/chilpa.repo -o /etc/yum.repos.d/chilpa.repo',
+      'sudo dnf install chilpa',
+    ].join('\n'),
+    enabled: true,
+  },
   { id: 'homebrew', platform: 'macos', label: 'Homebrew', icon: 'terminal-2', command: null, enabled: false },
 ]
 
