@@ -89,6 +89,7 @@ export default {
     download: 'Descargar',
     downloadArch: 'Descargar {format} para {arch}',
     stores: 'Repositorios y tiendas',
+    flathubNote: 'El Flatpak sale del repositorio propio de Chilpa. Chilpa se enviará a Flathub en unos meses, cuando la aplicación esté más madura y estable.',
     quarantineTitle: 'Si macOS no deja abrir Chilpa, quita la marca de cuarentena una sola vez:',
     quarantine: { installer: 'Instalaste con el script', manual: 'Instalaste desde el DMG o el ZIP' },
     copy: 'Copiar',

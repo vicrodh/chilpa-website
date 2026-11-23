@@ -790,6 +790,13 @@ img {
   font-weight: 500;
 }
 
+.stores-note {
+  margin: 0;
+  color: var(--mut2);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
 .stores {
   display: flex;
   flex-direction: column;

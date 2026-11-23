@@ -252,7 +252,8 @@ function storeList(ctx, platform) {
   return html`<p class="stores-title">${t.platforms.stores}</p>
 <ul class="stores">
 ${platform.stores.map((store) => html`<li class="store">${icon(store.icon)}<span class="store-name">${store.label}${store.recommended ? html` <span class="chip chip-small">${t.platforms.recommended}</span>` : ''}</span><pre class="store-command"><code>${store.command}</code></pre><button type="button" class="icon-button js-only" data-copy="${store.command}" data-label-copied="${t.platforms.copied}" aria-label="${t.platforms.copy}" title="${t.platforms.copy}">${icon('copy', 'when-idle')}${icon('check', 'when-copied')}</button></li>`)}
-</ul>`
+</ul>${platform.stores.some((store) => store.id === 'flatpak') ? html`
+<p class="stores-note">${t.platforms.flathubNote}</p>` : ''}`
 }
 
 function quarantineList(ctx, platform) {
