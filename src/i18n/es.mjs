@@ -3,9 +3,10 @@ export default {
   name: 'Español',
   ogLocale: 'es_MX',
   meta: {
-    title: 'Chilpa · Un reproductor para gobernarlos a todos',
+    title: 'Chilpa · Reproductor de música bit-perfect para Linux, Windows y macOS',
     description:
-      'Reproductor de música y gestor de biblioteca de código abierto para Linux y macOS. Lo local primero. Bit-perfect. Hecho para escalar.',
+      'Reproductor de música y gestor de biblioteca de código abierto para Linux, Windows y macOS. Bit-perfect, DSD nativo, Jellyfin, Plex y Navidrome. Sin telemetría.',
+    ogImageAlt: 'Logotipo de Chilpa: una avispa con audífonos junto al nombre CHILPA',
   },
   nav: {
     label: 'Principal',
@@ -20,8 +21,9 @@ export default {
     language: 'Idioma',
   },
   hero: {
-    title: 'Un reproductor para gobernarlos a todos.',
-    lead: 'Reproductor de música y gestor de biblioteca de código abierto. Lo local primero. Bit-perfect. Hecho para escalar.',
+    title: 'Reproductor de música bit-perfect para Linux, Windows y macOS.',
+    tagline: 'Un reproductor para gobernarlos a todos.',
+    lead: 'Gestor de biblioteca y reproductor de código abierto. Lo local primero, hecho para colecciones de decenas de miles de pistas.',
     fromCreator: 'Del creador de {qbz}',
     downloadFor: 'Descargar para {platform}',
     allDownloads: 'Ver todas las descargas',
@@ -41,9 +43,9 @@ export default {
   },
   bitPerfect: {
     title: 'Bit-perfect y HiFi Wizard',
-    body: 'La salida muestra el formato real que llega al DAC y si hubo procesamiento. Modo exclusivo, ALSA directo, PipeWire, PulseAudio y JACK. DSD nativo y DoP.',
+    body: 'La salida muestra el formato real que llega al DAC y si hubo procesamiento. En Linux, ALSA directo, PipeWire, PulseAudio y JACK; en Windows, WASAPI compartido o exclusivo y ASIO; en macOS, Core Audio en modo exclusivo. DSD nativo y DoP.',
     formatsLabel: 'Formatos:',
-    formats: 'FLAC, ALAC, WAV, AIFF, MP3, Ogg Vorbis, DSD (DSF, DFF sin compresión DST, ISO de SACD) y CD de audio.',
+    formats: 'FLAC, ALAC, WAV, AIFF, MP3, Ogg Vorbis, Opus, DSD (DSF, DFF sin compresión DST, ISO de SACD) y CD de audio.',
   },
   library: {
     title: 'Biblioteca',
@@ -63,11 +65,11 @@ export default {
     title: 'Letras y vista inmersiva',
     lyrics: 'Letras sincronizadas por línea y por palabra, con traducción a tu idioma.',
     visuals: 'Visualizadores que reaccionan al audio, fondo tomado de la portada y mini reproductor.',
-    themes: '36 temas, uno automático y editor de temas. Ocho idiomas. Línea de comandos y atajos configurables; se usa entera sin mouse.',
+    themes: '36 temas, uno automático y editor de temas. Nueve idiomas. Línea de comandos y atajos configurables; se usa entera sin mouse.',
   },
   plugins: {
     title: 'Plugins y SDK',
-    body: 'Cada integración externa vive en su propio plugin. Plugins WebAssembly y nativos en sandbox (bubblewrap en Linux, Seatbelt en macOS); cada uno declara permisos que apruebas.',
+    body: 'Cada integración externa vive en su propio plugin. Plugins WebAssembly y nativos en sandbox (bubblewrap en Linux, AppContainer en Windows, Seatbelt en macOS); cada uno declara permisos que apruebas.',
     names: {
       radio: 'Radio',
       podcasts: 'Podcasts',
@@ -133,12 +135,12 @@ export default {
         a: 'No. Chilpa es y será siempre libre y de código abierto. Aunque haya sponsors o lo que sea, jamás tendrá un tier ni funciones premium. Un comentario, un donativo, un PR o un issue son igual de valiosos.',
       },
       {
-        q: 'El título de la página es muy pretencioso, ¿no crees?',
+        q: 'Lo de "un reproductor para gobernarlos a todos" es muy pretencioso, ¿no crees?',
         a: 'Ah, sí. No lo escribí con aires de grandeza, sino como una referencia: {quote}.',
       },
       {
-        q: '¿Habrá versión para Windows?',
-        a: 'Sí. Solo que no tengo una computadora con Windows de planta: monté una instalación temporal para QBZ, pero la borré y no la he vuelto a hacer. Vendrá, pero una vez que la versión inicial se estabilice un poco más.',
+        q: '¿Funciona en Windows?',
+        a: 'Sí, desde la versión 0.1.4: Windows 10 y 11 de 64 bits, con instalador MSI o ZIP portable. Salida por WASAPI, compartida o exclusiva, y DSD nativo por ASIO. Las compilaciones todavía no tienen firma de código, así que SmartScreen pide confirmación la primera vez.',
       },
       {
         q: '¿Qué hay del demonio headless?',
@@ -155,6 +157,17 @@ export default {
     releases: 'Releases',
     sdk: 'SDK',
     plugins: 'Plugins',
+  },
+  downloads: {
+    slug: 'descargas',
+    title: 'Descargar Chilpa',
+    metaTitle: 'Descargar Chilpa para Windows, macOS y Linux',
+    metaDescription:
+      'Descarga Chilpa, reproductor de música de código abierto: instalador MSI y ZIP portable para Windows, DMG para macOS (Apple Silicon e Intel), AppImage, .deb, .rpm, Flatpak y AUR para Linux. Con sumas SHA-256 y el historial de cambios.',
+    releaseNotes: 'Notas de la versión',
+    checksums: 'Sumas SHA-256',
+    terminal: 'Instalar desde la terminal (Linux y macOS)',
+    category: 'Reproductor de música',
   },
   notFound: 'Esta página no existe.',
   captures: {

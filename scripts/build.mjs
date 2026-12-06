@@ -15,7 +15,17 @@ import { resolveCaptures } from '../src/captures.mjs'
 import en from '../src/i18n/en.mjs'
 import es from '../src/i18n/es.mjs'
 import { renderNotes } from '../src/markdown.mjs'
-import { absolute, homePage, languageScript, notFoundPage, rootPage, themeScript } from '../src/pages.mjs'
+import {
+  downloadsPage,
+  downloadsPath,
+  homePage,
+  languageScript,
+  notFoundPage,
+  robotsTxt,
+  rootPage,
+  sitemap,
+  themeScript,
+} from '../src/pages.mjs'
 import { buildDownloads, fetchReleases, stableReleases } from '../src/releases.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -65,21 +75,6 @@ function emitAsset(name) {
   return `assets/${name}?v=${digest(content).slice(0, 10)}`
 }
 
-function sitemap() {
-  const alternates = [
-    ...site.languages.map((code) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${absolute(`${code}/`)}"/>`),
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${absolute()}"/>`,
-  ].join('\n')
-  const urls = site.languages
-    .map((code) => `  <url>\n    <loc>${absolute(`${code}/`)}</loc>\n${alternates}\n  </url>`)
-    .join('\n')
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urls}
-</urlset>
-`
-}
-
 const raw = await loadReleases()
 const releases = stableReleases(raw).map((release) => ({ ...release, notes: renderNotes(release.body, release.tag) }))
 const downloads = buildDownloads(releases)
@@ -113,12 +108,18 @@ for (const lang of site.languages) {
     csp: contentSecurityPolicy([themeScript]),
   })
   writeFileSync(join(dist, lang, 'index.html'), page)
+  const downloadsDir = join(dist, downloadsPath(locales[lang]))
+  mkdirSync(downloadsDir, { recursive: true })
+  writeFileSync(
+    join(downloadsDir, 'index.html'),
+    downloadsPage({ t: locales[lang], lang, locales, downloads, releases, captures, assets, csp: contentSecurityPolicy([themeScript]) }),
+  )
 }
 
 writeFileSync(join(dist, 'index.html'), rootPage({ locales, assets, csp: contentSecurityPolicy([themeScript, languageScript]) }))
 writeFileSync(join(dist, '404.html'), notFoundPage({ locales, assets, csp: contentSecurityPolicy([themeScript]) }))
-writeFileSync(join(dist, 'sitemap.xml'), sitemap())
-writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${absolute('sitemap.xml')}\n`)
+writeFileSync(join(dist, 'sitemap.xml'), sitemap(locales, downloads.release))
+writeFileSync(join(dist, 'robots.txt'), robotsTxt())
 
 const release = downloads.release
 console.log(`site: ${site.url}`)

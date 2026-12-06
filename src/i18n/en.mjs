@@ -3,9 +3,10 @@ export default {
   name: 'English',
   ogLocale: 'en_US',
   meta: {
-    title: 'Chilpa · One Player to Rule Them All',
+    title: 'Chilpa · Bit-perfect music player for Linux, Windows and macOS',
     description:
-      'Open-source music player & library manager for Linux and macOS. Local-first. Bit-perfect. Built to scale.',
+      'Open-source music player and library manager for Linux, Windows and macOS. Bit-perfect, native DSD, Jellyfin, Plex and Navidrome. No telemetry.',
+    ogImageAlt: 'Chilpa logo: a wasp wearing headphones beside the name CHILPA',
   },
   nav: {
     label: 'Main',
@@ -20,8 +21,9 @@ export default {
     language: 'Language',
   },
   hero: {
-    title: 'One Player to Rule Them All.',
-    lead: 'Open-source music player & library manager. Local-first. Bit-perfect. Built to scale.',
+    title: 'Bit-perfect music player for Linux, Windows and macOS.',
+    tagline: 'One Player to Rule Them All.',
+    lead: 'Open-source library manager and player. Local-first, built for collections of tens of thousands of tracks.',
     fromCreator: 'From the creator of {qbz}',
     downloadFor: 'Download for {platform}',
     allDownloads: 'View all downloads',
@@ -41,9 +43,9 @@ export default {
   },
   bitPerfect: {
     title: 'Bit-perfect and HiFi Wizard',
-    body: 'The output shows the actual format reaching the DAC and whether any processing happened. Exclusive mode, direct ALSA, PipeWire, PulseAudio and JACK. Native DSD and DoP.',
+    body: 'The output shows the actual format reaching the DAC and whether any processing happened. On Linux, direct ALSA, PipeWire, PulseAudio and JACK; on Windows, shared or exclusive WASAPI and ASIO; on macOS, Core Audio in exclusive mode. Native DSD and DoP.',
     formatsLabel: 'Formats:',
-    formats: 'FLAC, ALAC, WAV, AIFF, MP3, Ogg Vorbis, DSD (DSF, DFF without DST compression, SACD ISO) and audio CD.',
+    formats: 'FLAC, ALAC, WAV, AIFF, MP3, Ogg Vorbis, Opus, DSD (DSF, DFF without DST compression, SACD ISO) and audio CD.',
   },
   library: {
     title: 'Library',
@@ -63,11 +65,11 @@ export default {
     title: 'Lyrics and immersive view',
     lyrics: 'Lyrics synced by line and by word, translated into your language.',
     visuals: 'Visualizers that react to the audio, a background taken from the cover art, and a mini player.',
-    themes: '36 themes, an automatic one and a theme editor. Eight languages. Command line and configurable shortcuts; fully usable without a mouse.',
+    themes: '36 themes, an automatic one and a theme editor. Nine languages. Command line and configurable shortcuts; fully usable without a mouse.',
   },
   plugins: {
     title: 'Plugins and SDK',
-    body: 'Every external integration lives in its own plugin. WebAssembly plugins and sandboxed native plugins (bubblewrap on Linux, Seatbelt on macOS); each declares permissions you approve.',
+    body: 'Every external integration lives in its own plugin. WebAssembly plugins and sandboxed native plugins (bubblewrap on Linux, AppContainer on Windows, Seatbelt on macOS); each declares permissions you approve.',
     names: {
       radio: 'Radio',
       podcasts: 'Podcasts',
@@ -133,12 +135,12 @@ export default {
         a: 'No. Chilpa is and will always be free and open source. Even if there are sponsors or whatever, it will never have a premium tier or premium features. A comment, a donation, a PR and an issue are equally valuable.',
       },
       {
-        q: "The page title is pretty pretentious, don't you think?",
+        q: '"One Player to Rule Them All" is pretty pretentious, don\'t you think?',
         a: "Ah, yes. I didn't write it with airs of grandeur, but as a reference: {quote}.",
       },
       {
-        q: 'Will there be a Windows version?',
-        a: "Yes. It's just that I don't have a permanent Windows computer: I set up a temporary install for QBZ, but I deleted it and haven't made another. It will come, but once the initial version stabilizes a bit more.",
+        q: 'Does it run on Windows?',
+        a: 'Yes, since version 0.1.4: 64-bit Windows 10 and 11, with an MSI installer or a portable ZIP. Output through WASAPI, shared or exclusive, and native DSD through ASIO. The builds are not code-signed yet, so SmartScreen asks for confirmation the first time.',
       },
       {
         q: 'What about a headless daemon?',
@@ -155,6 +157,17 @@ export default {
     releases: 'Releases',
     sdk: 'SDK',
     plugins: 'Plugins',
+  },
+  downloads: {
+    slug: 'downloads',
+    title: 'Download Chilpa',
+    metaTitle: 'Download Chilpa for Windows, macOS and Linux',
+    metaDescription:
+      'Download Chilpa, the open-source music player: MSI installer and portable ZIP for Windows, DMG for macOS (Apple Silicon and Intel), AppImage, .deb, .rpm, Flatpak and AUR for Linux. With SHA-256 checksums and the history of changes.',
+    releaseNotes: 'Release notes',
+    checksums: 'SHA-256 checksums',
+    terminal: 'Install from the terminal (Linux and macOS)',
+    category: 'Music player',
   },
   notFound: 'This page does not exist.',
   captures: {

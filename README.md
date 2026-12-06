@@ -1,8 +1,9 @@
 # chilpa-website
 
-The website of [Chilpa](https://github.com/vicrodh/chilpa): one page in Spanish
-(`/es/`) and English (`/en/`), dark by default with a light theme the visitor can
-switch to, with downloads and release notes taken from the GitHub releases of
+The website of [Chilpa](https://github.com/vicrodh/chilpa): a home page and a
+downloads page in Spanish (`/es/`, `/es/descargas/`) and English (`/en/`,
+`/en/downloads/`), dark by default with a light theme the visitor can switch to,
+with downloads and release notes taken from the GitHub releases of
 `vicrodh/chilpa`.
 
 It is a static site. A Node script renders the HTML at build time; the visitor's
@@ -53,7 +54,19 @@ left out.
 
 The hero's main button follows the visitor's system (Client Hints, else the
 user agent) and its architecture when the browser reports it; Linux leads when
-the system is unknown.
+the system is unknown. On the downloads page the visitor's system goes first:
+the inline script in `<head>` marks it on `<html>` before the first paint, so
+nothing moves. The home page shows one card per system with its main package;
+every package, store, the checksums and the history of changes are on the
+downloads page.
+
+## Search engines
+
+Each page has its canonical address and its `hreflang` alternates (`x-default`
+is the language chooser for the home page and the English page for downloads),
+`SoftwareApplication` structured data and, on the home pages, `WebSite`. The
+build writes `sitemap.xml` with the four pages and `robots.txt`, which allows
+everything and points to the sitemap.
 
 ## Screenshots
 
@@ -63,6 +76,11 @@ each capture the build looks for the most specific file first:
 extension `webp`, `png`, `jpg` or `avif`. A file for one theme stands in for
 the other. Until a capture exists the page shows a striped placeholder and the
 build lists it as pending.
+
+After adding or replacing a capture, run `node scripts/capture-variants.mjs`
+(it needs `cwebp`). It writes 720 and 1080 px copies (`<name>-720w.webp`) that
+the pages offer through `srcset`, so a phone does not download the 1440 px file;
+`npm test` fails while a copy is missing.
 
 The files are taken from full-window captures at 1440×900. The two captures
 shown side by side, `output-indicator` and `hifi-wizard`, are cropped to the same
@@ -149,11 +167,12 @@ other static host works with the same `dist/`.
 | `config/downloads.mjs` | asset patterns, platforms, stores |
 | `config/captures.mjs` | screenshot ids and placeholder shapes |
 | `src/i18n/` | every visible text, in Spanish and English |
-| `src/pages.mjs` | the language pages, the language chooser at `/` and `404.html` |
+| `src/pages.mjs` | the home and downloads pages, the language chooser at `/`, `404.html`, the sitemap and `robots.txt` |
 | `src/assets/` | the stylesheet and the one script (theme, language, download buttons, contents, changelog range, copy) |
 | `public/brand/` | lockups, icon and Open Graph image, from the Chilpa brand files |
 | `public/genre-art/` | the genre images the app downloads, by version |
 | `scripts/build.mjs` | the build |
+| `scripts/capture-variants.mjs` | the narrower copies of each capture |
 
 Inter and Tabler Icons come from npm and are served by the site: the font as a
 file, the icons inlined as SVG.

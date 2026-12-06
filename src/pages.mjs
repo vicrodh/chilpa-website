@@ -1,20 +1,81 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { basePath, site } from '../config/site.mjs'
 import { platforms as platformConfig } from '../config/downloads.mjs'
 import { escape, fill, html, raw } from './html.mjs'
 import { icon } from './icons.mjs'
+import { formatSize } from './releases.mjs'
 
 export const href = (path = '') => `${basePath}${path}`
 export const absolute = (path = '') => `${site.url}/${path}`
 
+// The downloads page of a language, as a path under the site root.
+export const downloadsPath = (t) => `${t.lang}/${t.downloads.slug}/`
+
+// A file from public/ with a content hash as cache buster, like the CSS and JS.
+const publicDir = fileURLToPath(new URL('../public/', import.meta.url))
+const versions = new Map()
+export function asset(path) {
+  if (!versions.has(path)) versions.set(path, createHash('sha256').update(readFileSync(publicDir + path)).digest('hex').slice(0, 10))
+  return `${href(path)}?v=${versions.get(path)}`
+}
+
+// The pages of each language that say the same thing, for hreflang.
+export const homeAlternates = () => ({
+  ...Object.fromEntries(site.languages.map((code) => [code, absolute(`${code}/`)])),
+  'x-default': absolute(),
+})
+
+export const downloadsAlternates = (locales) => ({
+  ...Object.fromEntries(site.languages.map((code) => [code, absolute(downloadsPath(locales[code]))])),
+  'x-default': absolute(downloadsPath(locales.en)),
+})
+
+// Structured data as a JSON-LD block. The browser does not run it, so the
+// Content-Security-Policy does not list it; "<" is escaped so no text in it
+// can close the element.
+function jsonLdBlock(data) {
+  return html`<script type="application/ld+json">${raw(JSON.stringify(data).replace(/</g, '\\u003c'))}</script>`
+}
+
+export function websiteData() {
+  return { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Chilpa', url: absolute(), inLanguage: site.languages }
+}
+
+export function softwareData({ t, lang, downloads, captures, locales }) {
+  const release = downloads.release
+  const shot = captures['main-window']?.byLanguage[lang]
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Chilpa',
+    description: t.meta.description,
+    url: absolute(`${lang}/`),
+    applicationCategory: 'MultimediaApplication',
+    applicationSubCategory: t.downloads.category,
+    operatingSystem: 'Linux, Windows 10, Windows 11, macOS 14',
+    downloadUrl: absolute(downloadsPath(locales[lang])),
+    ...(release ? { softwareVersion: release.tag.replace(/^v/, ''), releaseNotes: release.url } : {}),
+    image: absolute('brand/apple-touch-icon.png'),
+    ...(shot ? { screenshot: absolute(shot.dark.file) } : {}),
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    isAccessibleForFree: true,
+    author: { '@type': 'Person', name: 'vicrodh', url: 'https://github.com/vicrodh' },
+    sameAs: [site.links.source, site.links.reddit],
+  }
+}
+
 // The pages are dark by default; this runs before the first paint so a
-// stored choice of the light theme applies at once.
+// stored choice of the light theme applies at once. It also marks the
+// visitor's system on <html>, which puts its downloads first without a jump.
 export const themeScript =
-  "(function(){var d=document.documentElement,t;d.classList.replace('no-js','js');try{t=localStorage.getItem('chilpa-theme')}catch(e){}if(t==='light')d.setAttribute('data-theme',t)})();"
+  "(function(){var d=document.documentElement,t,n=navigator,a=n.userAgent,p;d.classList.replace('no-js','js');try{t=localStorage.getItem('chilpa-theme')}catch(e){}if(t==='light')d.setAttribute('data-theme',t);p=(n.userAgentData&&n.userAgentData.platform||'')+' '+(n.platform||'')+' '+a;if(!/Android|iPhone|iPad|iPod/i.test(a)){if(/Mac/i.test(p)){if(!(n.maxTouchPoints>1))d.setAttribute('data-os','macos')}else if(/Win/i.test(p))d.setAttribute('data-os','windows');else if(/Linux|X11|CrOS/i.test(p))d.setAttribute('data-os','linux')}})();"
 
 // The root page sends the visitor to the stored language, else the browser's.
 export const languageScript = `(function(){var l;try{l=localStorage.getItem('chilpa-lang')}catch(e){}if(l!=='es'&&l!=='en'){var n=(navigator.languages&&navigator.languages[0])||navigator.language||'';l=/^es/i.test(n)?'es':'en'}location.replace(${JSON.stringify(basePath)}+l+'/'+location.hash)})();`
 
-function head({ lang, title, description, canonical, ogLocale, ogAlternates = [], assets, csp, robots, extraScripts = [] }) {
+function head({ lang, title, description, canonical, alternates = homeAlternates(), ogLocale, ogAlternates = [], ogImageAlt, assets, csp, robots, extraScripts = [], jsonLd = [] }) {
   return html`<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,8 +84,7 @@ function head({ lang, title, description, canonical, ogLocale, ogAlternates = []
 <meta name="description" content="${description}">
 ${robots ? html`<meta name="robots" content="${robots}">` : ''}
 ${canonical ? html`<link rel="canonical" href="${canonical}">` : ''}
-${site.languages.map((code) => html`<link rel="alternate" hreflang="${code}" href="${absolute(`${code}/`)}">`)}
-<link rel="alternate" hreflang="x-default" href="${absolute()}">
+${Object.entries(alternates).map(([code, url]) => html`<link rel="alternate" hreflang="${code}" href="${url}">`)}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chilpa">
 <meta property="og:title" content="${title}">
@@ -33,14 +93,14 @@ ${site.languages.map((code) => html`<link rel="alternate" hreflang="${code}" hre
 <meta property="og:image" content="${absolute('brand/og.png')}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Chilpa">
+<meta property="og:image:alt" content="${ogImageAlt ?? 'Chilpa'}">
 ${ogLocale ? html`<meta property="og:locale" content="${ogLocale}">` : ''}
 ${ogAlternates.map((locale) => html`<meta property="og:locale:alternate" content="${locale}">`)}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#140A0B">
-<link rel="icon" href="${href('brand/icon.svg')}" type="image/svg+xml">
-<link rel="apple-touch-icon" href="${href('brand/apple-touch-icon.png')}">
+<link rel="icon" href="${asset('brand/icon.svg')}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${asset('brand/apple-touch-icon.png')}">
 <link rel="preload" href="${href(assets.font)}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${href(assets.css)}">
 <script>${raw(themeScript)}</script>
@@ -48,36 +108,53 @@ ${extraScripts.map((source) => html`<script>${raw(source)}</script>`)}
 ${lang ? html`<script src="${href(assets.js)}" defer></script>` : ''}
 <script defer src="${site.analytics.umami.script}" data-website-id="${site.analytics.umami.websiteId}"></script>
 <script data-goatcounter="${site.analytics.goatcounter.endpoint}" async src="${site.analytics.goatcounter.script}"></script>
+${jsonLd.map(jsonLdBlock)}
 </head>`
 }
 
 function lockup() {
-  return html`<img class="lockup lockup-light" src="${href('brand/chilpa-lockup-light.svg')}" alt="" width="139" height="42"><img class="lockup lockup-dark" src="${href('brand/chilpa-lockup-dark.svg')}" alt="" width="138" height="42">`
+  return html`<img class="lockup lockup-light" src="${asset('brand/chilpa-lockup-light.svg')}" alt="" width="139" height="42"><img class="lockup lockup-dark" src="${asset('brand/chilpa-lockup-dark.svg')}" alt="" width="138" height="42">`
 }
 
-function header(t) {
+// `page` names the page and its path in every language, for the language switch.
+function header(t, page) {
   const current = (code) => (code === t.lang ? raw(' aria-current="true"') : '')
+  const onDownloads = page.id === 'downloads'
+  const section = (id) => (page.id === 'home' ? `#${id}` : href(`${t.lang}/#${id}`))
   return html`<header class="site-header">
 <div class="container header-row">
 <a class="brand" href="${href(`${t.lang}/`)}" aria-label="Chilpa">${lockup()}</a>
 <nav class="header-nav" aria-label="${t.nav.label}">
-<a href="#bit-perfect">${t.nav.features}</a>
-<a href="#plugins">${t.nav.plugins}</a>
-<a href="#platforms">${t.nav.downloads}</a>
-<a href="#community">${t.nav.community}</a>
+<a href="${section('bit-perfect')}">${t.nav.features}</a>
+<a href="${section('plugins')}">${t.nav.plugins}</a>
+<a href="${href(downloadsPath(t))}"${onDownloads ? raw(' aria-current="page"') : ''}>${t.nav.downloads}</a>
+<a href="${section('community')}">${t.nav.community}</a>
 </nav>
 <div class="header-tools">
 <a class="icon-link" href="${site.links.source}" aria-label="${t.nav.github}" title="${t.nav.github}">${icon('brand-github')}</a>
 <a class="icon-link" href="${site.links.reddit}" aria-label="${t.nav.reddit}" title="${t.nav.reddit}">${icon('brand-reddit')}</a>
 <button type="button" class="icon-button js-only" data-theme-toggle data-label-dark="${t.nav.toDark}" data-label-light="${t.nav.toLight}" aria-label="${t.nav.toDark}" title="${t.nav.toDark}">${icon('moon', 'when-light')}${icon('sun', 'when-dark')}</button>
 <div class="lang-switch" role="group" aria-label="${t.nav.language}">
-${site.languages.map((code) => html`<a href="${href(`${code}/`)}" hreflang="${code}" lang="${code}" data-lang-switch="${code}"${current(code)}>${code.toUpperCase()}</a>`)}
+${site.languages.map((code) => html`<a href="${href(page.paths[code])}" hreflang="${code}" lang="${code}" data-lang-switch="${code}"${current(code)}>${code.toUpperCase()}</a>`)}
 </div>
 </div>
 </div>
 </header>`
 }
 
+// The width a capture takes in the layout, from the CSS: the container is at
+// most 1160px with 32px gutters (16px under 720px); sections sit beside the
+// 200px contents with 48px of padding until 960px; a pair splits that in two
+// with a 16px gap.
+const captureSizes = {
+  hero: '(max-width: 720px) calc(100vw - 32px), (max-width: 1160px) calc(100vw - 64px), 1096px',
+  wide: '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) calc(100vw - 64px), (max-width: 1160px) calc(100vw - 312px), 848px',
+  half: '(max-width: 720px) calc(100vw - 32px), (max-width: 960px) calc(50vw - 40px), (max-width: 1160px) calc(50vw - 164px), 416px',
+}
+
+// The default theme's image loads first; the other one is lazy, and a browser
+// does not fetch a lazy image that is not displayed, so it loads only if the
+// visitor switches themes.
 function capture(ctx, id, { eager = false } = {}) {
   const { t, lang } = ctx
   const entry = ctx.captures[id]
@@ -86,11 +163,16 @@ function capture(ctx, id, { eager = false } = {}) {
   if (!files) {
     return html`<div class="ph ph-${entry.shape}">${icon('photo')}<span>${fill(t.captures.pending, { name: text.name })}</span></div>`
   }
-  const loading = eager ? raw(' fetchpriority="high"') : raw(' loading="lazy"')
-  const image = (file, className) =>
-    html`<img class="capture ${className}" src="${href(file.file)}" width="${file.width}" height="${file.height}" alt="${text.alt}" decoding="async"${loading}>`
-  if (files.light.file === files.dark.file) return image(files.light, '')
-  return html`${image(files.light, 'theme-light')}${image(files.dark, 'theme-dark')}`
+  const sizes = eager ? captureSizes.hero : (captureSizes[entry.shape] ?? captureSizes.wide)
+  const image = (file, className, first) => {
+    const loading = eager && first ? raw(' fetchpriority="high"') : raw(' loading="lazy"')
+    const srcset = file.variants?.length
+      ? html` srcset="${[...file.variants, file].map((variant) => `${asset(variant.file)} ${variant.width}w`).join(', ')}" sizes="${sizes}"`
+      : ''
+    return html`<img class="capture ${className}" src="${asset(file.file)}"${srcset} width="${file.width}" height="${file.height}" alt="${text.alt}" decoding="async"${loading}>`
+  }
+  if (files.light.file === files.dark.file) return image(files.light, '', true)
+  return html`${image(files.light, 'theme-light', false)}${image(files.dark, 'theme-dark', true)}`
 }
 
 // A command in a code block with its copy button.
@@ -119,6 +201,7 @@ function hero(ctx) {
   const release = downloads.release
   return html`<section class="hero container" aria-labelledby="hero-title">
 <h1 id="hero-title">${t.hero.title}</h1>
+<p class="byline tagline">${t.hero.tagline}</p>
 <p class="lead">${t.hero.lead}</p>
 <p class="byline">${fill(t.hero.fromCreator, { qbz: html`<a href="${site.links.qbz}">QBZ</a>` })}</p>
 <div class="hero-actions" data-hero>
@@ -128,7 +211,7 @@ ${heroActions(ctx)}
 <p class="hero-install-label">${t.hero.installLabel}</p>
 ${commandRow(ctx, { command: site.installCommand, className: 'install-line' })}
 </div>
-<p class="hero-meta">${release ? html`<a href="${release.url}">${release.tag}</a> · <time datetime="${release.date}">${release.date}</time> · ` : ''}<a class="text-link" href="#platforms">${t.hero.allDownloads}</a></p>
+<p class="hero-meta">${release ? html`<a href="${release.url}">${release.tag}</a> · <time datetime="${release.date}">${release.date}</time> · ` : ''}<a class="text-link" href="${href(downloadsPath(t))}">${t.hero.allDownloads}</a></p>
 <div class="hero-capture">${capture(ctx, 'main-window', { eager: true })}</div>
 </section>`
 }
@@ -265,17 +348,19 @@ ${platform.quarantine.map((entry) => html`<li class="store">${icon('terminal-2')
 </ul>`
 }
 
+// The architecture and size a download button shows.
+const assetMeta = (asset, lang) => [asset.arch, formatSize(asset.size, lang)].filter(Boolean).join(' · ')
+
 function platformBlock(ctx, platform) {
-  const { t, lang, downloads } = ctx
-  const release = downloads.release
+  const { t, lang } = ctx
   return html`<div class="platform" id="download-${platform.id}">
-<div class="platform-head">${icon(platform.icon)}<h3>${platform.label}</h3><span class="meta"><a href="${release.url}">${release.tag}</a> · <time datetime="${release.date}">${release.date}</time></span></div>
+<div class="platform-head">${icon(platform.icon)}<h2>${platform.label}</h2>${platform.requirement ? html`<span class="meta">${platform.requirement[lang]}</span>` : ''}</div>
 <ul class="packages">
 ${platform.formats.map((format) => html`<li class="package">
 <span class="package-name">${format.label}</span>
 <span class="package-description">${format.description[lang]}</span>
 ${format.recommended ? html`<span class="chip chip-small">${t.platforms.recommended}</span>` : ''}
-<span class="package-links">${format.assets.map((asset) => html`<a class="btn btn-small" href="${asset.url}" aria-label="${fill(t.platforms.downloadArch, { format: format.label, arch: asset.arch ?? '' })}">${icon('download')}<span>${t.platforms.download}</span>${asset.arch ? html`<span class="arch">${asset.arch}</span>` : ''}</a>`)}</span>
+<span class="package-links">${format.assets.map((asset) => html`<a class="btn btn-small" href="${asset.url}" aria-label="${fill(t.platforms.downloadArch, { format: format.label, arch: asset.arch ?? '' })}">${icon('download')}<span>${t.platforms.download}</span>${assetMeta(asset, lang) ? html`<span class="arch">${assetMeta(asset, lang)}</span>` : ''}</a>`)}</span>
 </li>`)}
 </ul>
 ${storeList(ctx, platform)}
@@ -292,7 +377,7 @@ function changes(ctx) {
     html`<span class="select"><select data-changes-${role}>${options(selected)}</select>${icon('chevron-down')}</span>`
   return html`<div class="changes" data-changes>
 <div class="changes-head">
-<h3>${t.platforms.changes}</h3>
+<h2>${t.platforms.changes}</h2>
 ${releases.length > 1 ? html`<label class="js-only">${t.platforms.from} ${select('from', 1)}</label><label class="js-only">${t.platforms.to} ${select('to', 0)}</label>` : ''}
 </div>
 <div class="changes-body">
@@ -305,12 +390,31 @@ ${release.notes ? html`<div class="notes" lang="${site.releaseNotesLanguage}">${
 </div>`
 }
 
+function noDownloads(t) {
+  return html`<div class="downloads downloads-empty"><p>${t.platforms.unavailable}</p><a class="btn" href="${site.links.latestRelease}">${icon('download')}${t.platforms.toReleases}</a></div>`
+}
+
+// On the home page each system gets a card with its main package; every
+// package, store and the history are on the downloads page. The cards keep
+// the ids old links point to (/#download-linux).
+function platformCard(ctx, platform) {
+  const { t, lang } = ctx
+  const main = platform.formats.find((format) => format.isDefault) ?? platform.formats[0]
+  const file = main.assets.find((item) => item.arch === platform.hero.defaultArch) ?? main.assets[0]
+  return html`<div class="platform-card" id="download-${platform.id}">
+<div class="platform-head">${icon(platform.icon)}<h3>${platform.label}</h3></div>
+${platform.requirement ? html`<p class="requirement">${platform.requirement[lang]}</p>` : ''}
+<a class="btn btn-small" href="${file.url}" aria-label="${fill(t.platforms.downloadArch, { format: main.label, arch: file.arch ?? '' })}">${icon('download')}<span>${main.label}</span><span class="arch">${assetMeta(file, lang)}</span></a>
+</div>`
+}
+
 function platformsSection(ctx) {
   const { t, downloads } = ctx
   const body = downloads.platforms.length
-    ? html`<div class="downloads">${downloads.platforms.map((platform) => platformBlock(ctx, platform))}</div>`
-    : html`<div class="downloads downloads-empty"><p>${t.platforms.unavailable}</p><a class="btn" href="${site.links.latestRelease}">${icon('download')}${t.platforms.toReleases}</a></div>`
-  return section('platforms', t.platforms.title, html`${body}${changes(ctx)}`)
+    ? html`<div class="platform-cards">${downloads.platforms.map((platform) => platformCard(ctx, platform))}</div>
+<p class="small"><a class="text-link" href="${href(downloadsPath(t))}">${t.hero.allDownloads} →</a></p>`
+    : noDownloads(t)
+  return section('platforms', t.platforms.title, body)
 }
 
 function community(ctx) {
@@ -362,9 +466,11 @@ function footer(t) {
 </footer>`
 }
 
+const indexable = 'max-image-preview:large'
+
 export function homePage(ctx) {
-  const { t, assets, csp } = ctx
-  const others = site.languages.filter((code) => code !== t.lang).map((code) => ctx.locales[code].ogLocale)
+  const { t, assets, csp, locales } = ctx
+  const others = site.languages.filter((code) => code !== t.lang).map((code) => locales[code].ogLocale)
   return `<!doctype html>
 <html lang="${t.lang}" class="no-js" data-theme="dark">
 ${head({
@@ -374,11 +480,14 @@ ${head({
   canonical: absolute(`${t.lang}/`),
   ogLocale: t.ogLocale,
   ogAlternates: others,
+  ogImageAlt: t.meta.ogImageAlt,
   assets,
   csp,
+  robots: indexable,
+  jsonLd: [websiteData(), softwareData(ctx)],
 })}
 <body>
-${header(t)}
+${header(t, { id: 'home', paths: Object.fromEntries(site.languages.map((code) => [code, `${code}/`])) })}
 <main>
 ${hero(ctx)}
 <div class="layout-band">
@@ -404,6 +513,53 @@ ${footer(t)}
 `
 }
 
+// Every system's packages, the terminal installer and the history of changes.
+export function downloadsPage(ctx) {
+  const { t, lang, assets, csp, locales, downloads } = ctx
+  const release = downloads.release
+  const others = site.languages.filter((code) => code !== lang).map((code) => locales[code].ogLocale)
+  const meta = release
+    ? html`<p class="downloads-meta"><a href="${release.url}">${release.tag}</a> · <time datetime="${release.date}">${release.date}</time> · <a class="text-link" href="${release.url}">${t.downloads.releaseNotes}</a>${release.checksums ? html` · <a class="text-link" href="${release.checksums}">${t.downloads.checksums}</a>` : ''}</p>`
+    : ''
+  const body = downloads.platforms.length
+    ? html`<div class="downloads">${downloads.platforms.map((platform) => platformBlock(ctx, platform))}</div>`
+    : noDownloads(t)
+  return `<!doctype html>
+<html lang="${lang}" class="no-js" data-theme="dark">
+${head({
+  lang,
+  title: t.downloads.metaTitle,
+  description: t.downloads.metaDescription,
+  canonical: absolute(downloadsPath(t)),
+  alternates: downloadsAlternates(locales),
+  ogLocale: t.ogLocale,
+  ogAlternates: others,
+  ogImageAlt: t.meta.ogImageAlt,
+  assets,
+  csp,
+  robots: indexable,
+  jsonLd: [softwareData(ctx)],
+})}
+<body>
+${header(t, { id: 'downloads', paths: Object.fromEntries(site.languages.map((code) => [code, downloadsPath(locales[code])])) })}
+<main class="container">
+<section class="section downloads-page" aria-labelledby="downloads-title">
+<h1 id="downloads-title">${t.downloads.title}</h1>
+${meta}
+${body}
+<div class="hero-install">
+<p class="hero-install-label">${t.downloads.terminal}</p>
+${commandRow(ctx, { command: site.installCommand, className: 'install-line' })}
+</div>
+${changes(ctx)}
+</section>
+</main>
+${footer(t)}
+</body>
+</html>
+`
+}
+
 export function rootPage({ locales, assets, csp }) {
   const es = locales.es
   const en = locales.en
@@ -412,9 +568,11 @@ export function rootPage({ locales, assets, csp }) {
 ${head({
   title: 'Chilpa',
   description: `${en.meta.description} · ${es.meta.description}`,
+  ogImageAlt: en.meta.ogImageAlt,
   assets,
   csp,
   extraScripts: [languageScript],
+  jsonLd: [websiteData()],
 })}
 <body class="center-page">
 <main class="chooser">
@@ -444,4 +602,38 @@ ${html`${[locales.es, locales.en].map((t) => html`<li lang="${t.lang}"><a class=
 </body>
 </html>
 `
+}
+
+// Every page in every language, with the pages that say the same thing in the
+// others. The downloads pages change with each release, so they carry its
+// date; the build stays the same for the same releases.
+export function sitemap(locales, release) {
+  const clusters = [
+    { pages: Object.fromEntries(site.languages.map((code) => [code, absolute(`${code}/`)])), alternates: homeAlternates() },
+    {
+      pages: Object.fromEntries(site.languages.map((code) => [code, absolute(downloadsPath(locales[code]))])),
+      alternates: downloadsAlternates(locales),
+      lastmod: release?.date,
+    },
+  ]
+  const urls = clusters
+    .flatMap(({ pages, alternates, lastmod }) => {
+      const links = Object.entries(alternates)
+        .map(([code, url]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${url}"/>`)
+        .join('\n')
+      return Object.values(pages).map(
+        (url) => `  <url>\n    <loc>${url}</loc>\n${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ''}${links}\n  </url>`,
+      )
+    })
+    .join('\n')
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls}
+</urlset>
+`
+}
+
+// Every crawler may read everything, and finds the pages in the sitemap.
+export function robotsTxt() {
+  return `User-agent: *\nAllow: /\n\nSitemap: ${absolute('sitemap.xml')}\n`
 }
