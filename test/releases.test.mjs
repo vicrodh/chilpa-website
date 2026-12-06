@@ -16,6 +16,8 @@ test('assets from the release contract map to platform, format and architecture'
     'chilpa-0.1.0-linux-x86_64.tar.gz': ['linux', 'tarball', 'x86_64'],
     'Chilpa-0.1.0-macos-aarch64.dmg': ['macos', 'dmg', 'arm64'],
     'Chilpa-0.1.0-macos-x86_64.dmg': ['macos', 'dmg', 'x86_64'],
+    'Chilpa-0.1.4-windows-x86_64.msi': ['windows', 'msi', 'x86_64'],
+    'Chilpa-0.1.4-windows-x86_64.zip': ['windows', 'zip', 'x86_64'],
   }
   for (const [name, [platform, format, arch]] of Object.entries(cases)) {
     assert.deepEqual(classifyAsset(name), { platform, format, arch }, name)

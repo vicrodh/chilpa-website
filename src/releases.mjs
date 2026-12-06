@@ -98,6 +98,7 @@ export function buildDownloads(releases) {
         id: platform.id,
         icon: platform.icon,
         label: armOnly && platform.labelArm64Only ? platform.labelArm64Only : platform.label,
+        requirement: (armOnly && platform.requirementArm64Only) || platform.requirement || null,
         notice: platform.notice ?? null,
         quarantine: platform.quarantine ?? [],
         archs,
@@ -108,5 +109,16 @@ export function buildDownloads(releases) {
     })
     .filter(Boolean)
 
-  return { release: { tag: release.tag, date: release.date, url: release.url }, platforms: list }
+  const checksums = release.assets.find((asset) => asset.name === 'SHA256SUMS')
+  return {
+    release: { tag: release.tag, date: release.date, url: release.url, checksums: checksums?.url ?? null },
+    platforms: list,
+  }
+}
+
+// A package size in decimal megabytes, as the visitor's language writes it.
+export function formatSize(bytes, lang) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return null
+  const locale = lang === 'es' ? 'es-MX' : 'en-US'
+  return `${new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bytes / 1e6)} MB`
 }
