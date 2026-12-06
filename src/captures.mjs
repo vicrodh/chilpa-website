@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { imageSize } from 'image-size'
-import { captureExtensions, captures } from '../config/captures.mjs'
+import { captureExtensions, captures, variantWidths } from '../config/captures.mjs'
 
 const themes = ['light', 'dark']
 
@@ -14,10 +14,17 @@ function find(dir, stem) {
   return null
 }
 
+// A capture and its narrower copies (<stem>-<width>w.webp), for srcset.
 function describe(dir, name) {
   const { width, height } = imageSize(readFileSync(join(dir, name)))
-  return { file: `captures/${name}`, width, height }
+  const stem = name.replace(/\.[^.]+$/, '')
+  const variants = variantWidths
+    .filter((narrower) => narrower < width && existsSync(join(dir, variantName(stem, narrower))))
+    .map((narrower) => ({ file: `captures/${variantName(stem, narrower)}`, width: narrower }))
+  return { file: `captures/${name}`, width, height, variants }
 }
+
+export const variantName = (stem, width) => `${stem}-${width}w.webp`
 
 // For every capture and language: one image per theme, or null for a pending
 // capture.

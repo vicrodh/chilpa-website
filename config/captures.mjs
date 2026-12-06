@@ -22,3 +22,7 @@ export const captures = {
 }
 
 export const captureExtensions = ['webp', 'png', 'jpg', 'avif']
+
+// Narrower copies of each capture, made by scripts/capture-variants.mjs and
+// offered through srcset so a phone does not download the 1440px file.
+export const variantWidths = [720, 1080]
