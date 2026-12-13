@@ -437,6 +437,7 @@ function faq(ctx) {
     quote: html`<i>${t.faq.ringQuote}</i>`,
     qbz: html`<a href="${site.links.qbz}">QBZ</a>`,
     yes: html`<strong><u>${t.faq.yes}</u></strong>`,
+    contributing: html`<a href="${site.links.contributing}">CONTRIBUTING.md</a>`,
   }
   return section(
     'faq',
