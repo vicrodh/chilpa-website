@@ -19,6 +19,8 @@ export const site = {
     catalog: 'https://github.com/vicrodh/chilpa-plugins',
     qbz: 'https://github.com/vicrodh/qbz',
     contributing: 'https://github.com/vicrodh/chilpa/blob/main/CONTRIBUTING.md',
+    license: 'https://github.com/vicrodh/chilpa/blob/main/LICENSE',
+    privacyDoc: 'https://github.com/vicrodh/chilpa/blob/main/docs/privacy.md',
   },
   // The one-line installer; chilpa.app/install.sh redirects to the latest release's script.
   installCommand: "curl -fsSL --proto '=https' https://chilpa.app/install.sh | bash",

@@ -10,9 +10,11 @@ import { formatSize } from './releases.mjs'
 export const href = (path = '') => `${basePath}${path}`
 export const absolute = (path = '') => `${site.url}/${path}`
 
-// The downloads and story pages of a language, as paths under the site root.
+// The downloads, story, privacy and terms pages of a language, as paths under the site root.
 export const downloadsPath = (t) => `${t.lang}/${t.downloads.slug}/`
 export const storyPath = (t) => `${t.lang}/${t.story.slug}/`
+export const privacyPath = (t) => `${t.lang}/${t.privacy.slug}/`
+export const termsPath = (t) => `${t.lang}/${t.terms.slug}/`
 
 // A file from public/ with a content hash as cache buster, like the CSS and JS.
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url))
@@ -36,6 +38,16 @@ export const downloadsAlternates = (locales) => ({
 export const storyAlternates = (locales) => ({
   ...Object.fromEntries(site.languages.map((code) => [code, absolute(storyPath(locales[code]))])),
   'x-default': absolute(storyPath(locales.en)),
+})
+
+export const privacyAlternates = (locales) => ({
+  ...Object.fromEntries(site.languages.map((code) => [code, absolute(privacyPath(locales[code]))])),
+  'x-default': absolute(privacyPath(locales.en)),
+})
+
+export const termsAlternates = (locales) => ({
+  ...Object.fromEntries(site.languages.map((code) => [code, absolute(termsPath(locales[code]))])),
+  'x-default': absolute(termsPath(locales.en)),
 })
 
 // Structured data as a JSON-LD block. The browser does not run it, so the
@@ -559,6 +571,8 @@ function footer(t) {
 <a href="${site.links.kofi}" target="_blank" rel="noopener">${t.footer.kofi}</a>
 <a href="${href(storyPath(t))}">${t.footer.story}</a>
 <a href="${href(downloadsPath(t))}">${t.footer.downloads}</a>
+<a href="${href(privacyPath(t))}">${t.footer.privacy}</a>
+<a href="${href(termsPath(t))}">${t.footer.terms}</a>
 </div>
 </div>
 </footer>`
@@ -781,6 +795,129 @@ ${lightboxDialog(t)}
 `
 }
 
+// Privacy Policy page: website analytics/hosting + desktop app network breakdown.
+export function privacyPage(ctx) {
+  const { t, lang, assets, csp, locales } = ctx
+  const others = site.languages.filter((code) => code !== lang).map((code) => locales[code].ogLocale)
+  const p = t.privacy
+  const slots = {
+    umami: html`<a class="text-link" href="https://umami.is" target="_blank" rel="noopener">Umami Cloud</a>`,
+    goatcounter: html`<a class="text-link" href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>`,
+    issues: html`<a class="text-link" href="${site.links.issues}">GitHub Issues</a>`,
+    discussions: html`<a class="text-link" href="${site.links.discussions}">GitHub Discussions</a>`,
+    privacyDoc: html`<a class="text-link" href="${site.links.privacyDoc}"><code>docs/privacy.md</code></a>`,
+  }
+  return `<!doctype html>
+<html lang="${lang}" class="no-js" data-theme="dark">
+${head({
+  lang,
+  title: p.metaTitle,
+  description: p.metaDescription,
+  canonical: absolute(privacyPath(t)),
+  alternates: privacyAlternates(locales),
+  ogLocale: t.ogLocale,
+  ogAlternates: others,
+  ogImageAlt: t.meta.ogImageAlt,
+  assets,
+  csp,
+  robots: indexable,
+  jsonLd: [websiteData()],
+})}
+<body>
+${header(t, { id: 'privacy', paths: Object.fromEntries(site.languages.map((code) => [code, privacyPath(locales[code])])) })}
+<main class="wrap">
+<article class="prose prose-wide">
+<h1>${p.title}</h1>
+<p class="prose-meta">${p.updated}</p>
+<p class="deck">${p.deck}</p>
+
+<h2>${p.websiteHeading}</h2>
+${html`${p.websiteParagraphs.map((paragraph) => html`<p>${fill(paragraph, slots)}</p>`)}`}
+
+<h2>${p.appHeading}</h2>
+${html`${p.appParagraphs.map((paragraph) => html`<p>${fill(paragraph, slots)}</p>`)}`}
+
+<h2>${p.servicesHeading}</h2>
+<p>${p.servicesIntro}</p>
+<div class="prose-table-wrap">
+<table class="prose-table">
+<thead>
+<tr>${html`${p.tableHeaders.map((heading) => html`<th>${heading}</th>`)}`}</tr>
+</thead>
+<tbody>
+${html`${p.servicesRows.map((row) => html`<tr>${row.map((cell) => html`<td>${raw(cell)}</td>`)}</tr>`)}`}
+</tbody>
+</table>
+</div>
+
+<h2>${p.thirdPartyHeading}</h2>
+<ul class="prose-list">
+${html`${p.thirdPartyItems.map((item) => html`<li>${raw(item)}</li>`)}`}
+</ul>
+
+<h2>${p.contactHeading}</h2>
+<p>${fill(p.contactBody, slots)}</p>
+
+<div class="prose-actions">
+<a class="btn btn-sm" href="${href(`${t.lang}/`)}">${p.backHome}</a>
+<a class="text-link" href="${href(termsPath(t))}">${p.seeTerms}</a>
+</div>
+</article>
+</main>
+${footer(t)}
+</body>
+</html>
+`
+}
+
+// Terms of Service page: MIT software license + hosted endpoints fair-use & safety.
+export function termsPage(ctx) {
+  const { t, lang, assets, csp, locales } = ctx
+  const others = site.languages.filter((code) => code !== lang).map((code) => locales[code].ogLocale)
+  const tm = t.terms
+  const slots = {
+    license: html`<a class="text-link" href="${site.links.license}">MIT License</a>`,
+    issues: html`<a class="text-link" href="${site.links.issues}">GitHub Issues</a>`,
+    discussions: html`<a class="text-link" href="${site.links.discussions}">GitHub Discussions</a>`,
+  }
+  return `<!doctype html>
+<html lang="${lang}" class="no-js" data-theme="dark">
+${head({
+  lang,
+  title: tm.metaTitle,
+  description: tm.metaDescription,
+  canonical: absolute(termsPath(t)),
+  alternates: termsAlternates(locales),
+  ogLocale: t.ogLocale,
+  ogAlternates: others,
+  ogImageAlt: t.meta.ogImageAlt,
+  assets,
+  csp,
+  robots: indexable,
+  jsonLd: [websiteData()],
+})}
+<body>
+${header(t, { id: 'terms', paths: Object.fromEntries(site.languages.map((code) => [code, termsPath(locales[code])])) })}
+<main class="wrap">
+<article class="prose">
+<h1>${tm.title}</h1>
+<p class="prose-meta">${tm.updated}</p>
+<p class="deck">${tm.deck}</p>
+
+${html`${tm.sections.map((section) => html`<h2>${section.heading}</h2>${section.paragraphs.map((paragraph) => html`<p>${fill(paragraph, slots)}</p>`)}`)}`}
+
+<div class="prose-actions">
+<a class="btn btn-sm" href="${href(`${t.lang}/`)}">${tm.backHome}</a>
+<a class="text-link" href="${href(privacyPath(t))}">${tm.seePrivacy}</a>
+</div>
+</article>
+</main>
+${footer(t)}
+</body>
+</html>
+`
+}
+
 export function rootPage({ locales, assets, csp }) {
   const es = locales.es
   const en = locales.en
@@ -839,6 +976,14 @@ export function sitemap(locales, release) {
     {
       pages: Object.fromEntries(site.languages.map((code) => [code, absolute(storyPath(locales[code]))])),
       alternates: storyAlternates(locales),
+    },
+    {
+      pages: Object.fromEntries(site.languages.map((code) => [code, absolute(privacyPath(locales[code]))])),
+      alternates: privacyAlternates(locales),
+    },
+    {
+      pages: Object.fromEntries(site.languages.map((code) => [code, absolute(termsPath(locales[code]))])),
+      alternates: termsAlternates(locales),
     },
   ]
   const urls = clusters

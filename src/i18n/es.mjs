@@ -336,6 +336,123 @@ export default {
     ],
     backHome: '← Volver a Chilpa',
   },
+  privacy: {
+    slug: 'privacidad',
+    title: 'Política de privacidad',
+    metaTitle: 'Política de privacidad · Chilpa',
+    metaDescription:
+      'Cómo manejan Chilpa y chilpa.app las peticiones de red, los servicios opcionales, las analíticas web sin cookies y el modo offline. Cero telemetría en la app.',
+    updated: 'Última actualización: diciembre de 2026',
+    deck: 'Chilpa no tiene telemetría, ni cuentas de usuario ni rastreo. Esta página documenta cada petición de red que hace la app de escritorio y qué se recopila en chilpa.app.',
+    websiteHeading: '1. El sitio web (chilpa.app y pkgs.chilpa.app)',
+    websiteParagraphs: [
+      'El sitio web no usa cuentas, anuncios ni cookies de rastreo. Lo único que guarda en tu navegador es tu preferencia de tema e idioma en localStorage (chilpa-theme y chilpa-lang), datos que nunca salen de tu equipo.',
+      'Para conocer visitas agregadas sin rastrear personas, chilpa.app carga dos servicios de analítica sin cookies enfocados en privacidad: {umami} y {goatcounter}. Ambos recogen métricas agregadas (como ruta visitada, referente, país y familia básica de navegador/sistema) sin rastreo entre sitios ni perfiles personales.',
+      'El sitio y los repositorios de paquetes (chilpa.app y pkgs.chilpa.app) se sirven mediante GitHub Pages y Cloudflare. No guardamos logs propios de visitantes ni activamos observabilidad adicional; únicamente aplica el manejo HTTP estándar por defecto de Cloudflare y GitHub para entregar archivos y mitigar abuso.',
+    ],
+    appHeading: '2. La aplicación de escritorio Chilpa',
+    appParagraphs: [
+      'La aplicación de escritorio tiene cero telemetría: sin analíticas, sin reportes de uso, sin reportes de fallos y sin identificadores de usuario ni de instalación. Tu biblioteca musical, historial de escucha, playlists, presets de DSP y ajustes permanecen en tu equipo.',
+      'El modo offline bloquea toda salida de red de Chilpa y sus plugins tanto en la capa HTTP de Rust como en Qt (incluidas redirecciones). La reproducción local, el DSP y las portadas o letras en caché siguen funcionando.',
+    ],
+    servicesHeading: '3. Servicios opcionales propios de Chilpa',
+    servicesIntro:
+      'Algunas funciones opcionales usan endpoints sin estado operados por Chilpa. Las compilaciones oficiales firman las peticiones a api.chilpa.app y lyrics.chilpa.app con una clave compartida de compilación (sin ID de usuario, cuenta ni instalación). Como cualquier servidor detrás de Cloudflare, reciben tu IP en tránsito; no almacenamos logs propios ni perfiles de usuarios ni tenemos observabilidad activada en Cloudflare.',
+    tableHeaders: ['Servicio', 'Para qué sirve', 'Qué envía', 'Cómo desactivarlo'],
+    servicesRows: [
+      [
+        '<code>api.chilpa.app</code>',
+        'Biografías, artistas similares, portadas de radio, scrobbling a Last.fm, búsquedas en Discogs, firmas de directorio de podcasts y lecturas de plugins',
+        'Nombres de artista/pista, texto de búsqueda en Discogs, tu sesión de Last.fm (solo al hacer scrobble)',
+        'Interruptor Proxy de Chilpa',
+      ],
+      [
+        '<code>lyrics.chilpa.app</code>',
+        'Búsqueda de letras (solo si el archivo o fuente no tiene), traducción, pronunciación y reporte manual de letra incorrecta',
+        'Título, artista, álbum, ISRC, MusicBrainz ID, duración e idioma; líneas de letra para traducción/pronunciación',
+        'Interruptores de letras, API de letras, traducir letras y pronunciación',
+      ],
+      [
+        '<code>chilpa.app</code>',
+        'Imágenes predeterminadas de géneros, verificadas contra un digest SHA-256 incluido en la app',
+        'Nombre del archivo de imagen',
+        'Modo offline',
+      ],
+    ],
+    thirdPartyHeading: '4. Servicios de terceros y acciones manuales del usuario',
+    thirdPartyItems: [
+      '<strong>Metadatos y portadas:</strong> MusicBrainz, Cover Art Archive, Wikidata/Wikimedia Commons y Discogs (cada uno con su interruptor en Ajustes › Integraciones).',
+      '<strong>Scrobbling:</strong> no se envía nada hasta que conectes una cuenta. Soporta Last.fm (vía <code>api.chilpa.app</code>), ListenBrainz, Libre.fm, GNU FM y Koito.',
+      '<strong>Actualizaciones y catálogos de plugins:</strong> API de GitHub para comprobar versiones/notas (desactivable) y <code>raw.githubusercontent.com</code> (o cualquier URL de catálogo que agregues) para índices de plugins. Los paquetes se verifican contra su hash SHA-256.',
+      '<strong>Plugins de terceros:</strong> cada plugin corre en un sandbox WebAssembly o del sistema operativo y solo puede acceder a los hosts que declara y apruebas. Desactivar un plugin corta su acceso a red. Consulta el README de cada plugin para ver a qué servicios externos se conecta.',
+      '<strong>Subidas públicas (solo manuales):</strong> pulsar <em>Upload (public)</em> en diagnósticos sube el paquete de logs que revisaste a <code>bpa.st</code> (expira en 7 días). Activar <em>Upload covers to Litterbox</em> sube temporalmente la portada a <code>litterbox.catbox.moe</code> para Discord Rich Presence.',
+      '<strong>Instalación opcional de Beets:</strong> al pulsar <em>Download and install</em> descarga los paquetes de Beets desde PyPI y verifica sus hashes.',
+      '<strong>Solo red local:</strong> Discord Rich Presence (IPC local, apagado por defecto), casting DLNA/Chromecast y tus propios servidores (Jellyfin, Plex, Navidrome, Subsonic, DLNA) solo se comunican con tu red local o las direcciones que configures.',
+    ],
+    contactHeading: '5. Contacto',
+    contactBody:
+      'Cualquier duda o consulta de privacidad puede abrirse en {issues} o {discussions}. El desglose técnico completo en el repositorio también se mantiene en {privacyDoc}.',
+    backHome: '← Volver a Chilpa',
+    seeTerms: 'Leer Términos de servicio →',
+  },
+  terms: {
+    slug: 'terminos',
+    title: 'Términos de servicio',
+    metaTitle: 'Términos de servicio · Chilpa',
+    metaDescription:
+      'Licencia MIT para la aplicación de escritorio Chilpa, uso razonable de los servicios gratuitos bajo chilpa.app, plugins de terceros y aviso de seguridad de audio.',
+    updated: 'Última actualización: diciembre de 2026',
+    deck: 'Términos claros y directos que cubren la aplicación de escritorio open source y los endpoints gratuitos operados bajo chilpa.app.',
+    sections: [
+      {
+        heading: '1. El software de escritorio (Licencia MIT)',
+        paragraphs: [
+          'Chilpa es software libre y de código abierto distribuido bajo la {license}. Puedes usar, copiar, modificar y distribuir el software conforme a dicha licencia.',
+          'Tal como establece la Licencia MIT, el software se entrega "TAL CUAL" ("AS IS"), sin garantía de ningún tipo, expresa ni implícita, incluidas las garantías de comerciabilidad, adecuación a un fin particular y no infracción. Los autores y titulares de derechos no son responsables de reclamaciones, daños ni responsabilidades derivadas del uso del software.',
+        ],
+      },
+      {
+        heading: '2. Servicios gratuitos alojados (chilpa.app)',
+        paragraphs: [
+          'El sitio web (chilpa.app), los repositorios de paquetes (pkgs.chilpa.app) y los endpoints opcionales de apoyo (api.chilpa.app y lyrics.chilpa.app) se ofrecen de forma gratuita bajo el principio de mejor esfuerzo, sin garantía de disponibilidad ni SLA.',
+          'Podemos limitar la tasa de peticiones, restringir o bloquear abuso automatizado, scraping o tráfico excesivo para mantener estos servicios en capa gratuita disponibles para todos, así como modificar o retirar cualquier endpoint en cualquier momento. Chilpa sigue funcionando en modo offline independientemente de estos servicios.',
+        ],
+      },
+      {
+        heading: '3. Tu contenido y servicios externos',
+        paragraphs: [
+          'Chilpa es un reproductor y gestor de biblioteca neutral y local-first. Chilpa no aloja, vende ni distribuye música protegida por derechos de autor.',
+          'Eres el único responsable de los archivos que reproduces, de los servidores propios que conectas y de cumplir las leyes de propiedad intelectual y los términos de servicio de cualquier servicio externo al que decidas acceder.',
+        ],
+      },
+      {
+        heading: '4. Plugins de terceros',
+        paragraphs: [
+          'Los plugins oficiales se mantienen en el catálogo de Chilpa; los plugins de terceros son desarrollados y mantenidos por autores independientes. Aunque Chilpa aísla los plugins en WebAssembly o sandboxes del sistema operativo con aprobación explícita de permisos, instalar y usar plugins de terceros corre bajo tu criterio y responsabilidad.',
+        ],
+      },
+      {
+        heading: '5. Seguridad de audio y hardware',
+        paragraphs: [
+          'Los modos de salida bit-perfect (como ALSA directo, PipeWire exclusivo, WASAPI exclusivo, ASIO o CoreAudio Hog Mode) y el procesamiento DSP pueden omitir el mezclador de volumen del sistema y enviar señal digital a escala completa (100%) directo a tu DAC o amplificador. Verifica siempre el volumen físico de tu equipo antes de reproducir para proteger tus oídos y hardware.',
+        ],
+      },
+      {
+        heading: '6. Marcas de terceros',
+        paragraphs: [
+          'Todos los nombres de productos, logotipos y marcas de terceros mencionados en este sitio o dentro de Chilpa (sistemas operativos, servidores de medios, equipos de audio y servicios externos) pertenecen a sus respectivos titulares y no implican afiliación ni respaldo.',
+        ],
+      },
+      {
+        heading: '7. Cambios y contacto',
+        paragraphs: [
+          'Estos términos pueden actualizarse conforme evolucione Chilpa; la versión vigente siempre estará publicada en esta página. Cualquier consulta puede abrirse en {issues} o {discussions}.',
+        ],
+      },
+    ],
+    backHome: '← Volver a Chilpa',
+    seePrivacy: 'Leer Política de privacidad →',
+  },
   footer: {
     source: 'GitHub',
     discussions: 'Discussions',
@@ -344,6 +461,8 @@ export default {
     kofi: 'Ko-fi',
     story: 'Historia',
     downloads: 'Descargas',
+    privacy: 'Privacidad',
+    terms: 'Términos',
   },
   lightbox: {
     label: 'Vista ampliada de captura',

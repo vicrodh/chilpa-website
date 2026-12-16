@@ -336,6 +336,123 @@ export default {
     ],
     backHome: '← Back to Chilpa',
   },
+  privacy: {
+    slug: 'privacy',
+    title: 'Privacy Policy',
+    metaTitle: 'Privacy Policy · Chilpa',
+    metaDescription:
+      'How Chilpa and chilpa.app handle network requests, optional online services, cookie-free web analytics and offline mode. Zero telemetry in the desktop app.',
+    updated: 'Last updated: December 2026',
+    deck: 'Chilpa has no telemetry, no user accounts, and no tracking. This page documents every network request made by the desktop app and what is collected on chilpa.app.',
+    websiteHeading: '1. The website (chilpa.app and pkgs.chilpa.app)',
+    websiteParagraphs: [
+      'The website does not use accounts, advertising, or tracking cookies. The only data stored in your browser is your theme and language choice in localStorage (chilpa-theme and chilpa-lang), which never leaves your device.',
+      'To understand aggregate page visits without tracking individuals, chilpa.app loads two cookie-free, privacy-focused analytics services: {umami} and {goatcounter}. Both collect aggregate visit metrics (such as page path, referrer, country and basic browser/OS family) without cross-site tracking or personal profiles.',
+      'The site and package repositories (chilpa.app and pkgs.chilpa.app) are served through GitHub Pages and Cloudflare. We do not store custom visitor logs or enable extra observability; only the standard, default HTTP request handling of Cloudflare and GitHub applies to deliver files and mitigate abuse.',
+    ],
+    appHeading: '2. The Chilpa desktop app',
+    appParagraphs: [
+      'The Chilpa desktop application contains zero telemetry: no analytics, no usage reports, no crash reporting, and no user or installation IDs. Your music library, listening history, playlists, DSP presets and settings stay locally on your machine.',
+      'Offline mode blocks all outgoing network access for Chilpa and its plugins at both the Rust HTTP and Qt layers (including redirects). Local playback, DSP and cached artwork or lyrics continue to work.',
+    ],
+    servicesHeading: "3. Chilpa's optional online services",
+    servicesIntro:
+      'Optional features use small stateless endpoints operated by Chilpa. Official builds sign requests to api.chilpa.app and lyrics.chilpa.app with a shared build key (no user, account or installation ID). Like any web server behind Cloudflare, these endpoints see the request IP address in transit; we do not log requests, store user profiles, or enable Cloudflare observability.',
+    tableHeaders: ['Service', 'Purpose', 'Data sent', 'How to disable'],
+    servicesRows: [
+      [
+        '<code>api.chilpa.app</code>',
+        'Artist bios, similar artists, radio covers, Last.fm scrobbling, Discogs lookups, podcast directory signatures, plugin read requests',
+        'Artist/track names, Discogs query text, your Last.fm session (only when scrobbling)',
+        'Chilpa proxy switch',
+      ],
+      [
+        '<code>lyrics.chilpa.app</code>',
+        'Lyrics lookup (only when file/source has none), translation, pronunciation and manual wrong-lyric reports',
+        'Track title, artist, album, ISRC, MusicBrainz ID, duration, language; lyric lines for translation/pronunciation',
+        'Enable lyrics, Chilpa lyrics API, Translate lyrics, Pronunciation switches',
+      ],
+      [
+        '<code>chilpa.app</code>',
+        'Default genre artwork images, verified against a SHA-256 digest shipped with the app',
+        'Image file path',
+        'Offline mode',
+      ],
+    ],
+    thirdPartyHeading: '4. Third-party services and explicit user actions',
+    thirdPartyItems: [
+      '<strong>Metadata &amp; artwork:</strong> MusicBrainz, Cover Art Archive, Wikidata/Wikimedia Commons and Discogs (controlled individually in Settings › Integrations).',
+      '<strong>Scrobbling:</strong> Nothing is sent unless you connect an account. Supports Last.fm (via <code>api.chilpa.app</code>), ListenBrainz, Libre.fm, GNU FM and Koito.',
+      '<strong>Updates &amp; plugin catalogs:</strong> GitHub API for release checks/notes (can be turned off) and <code>raw.githubusercontent.com</code> (or any catalog URL you add) for plugin indexes. Packages are verified against their SHA-256 hash.',
+      '<strong>Third-party plugins:</strong> Every plugin runs in a WebAssembly or OS sandbox and can only reach hosts it declares and you approve. Disabling a plugin stops its network access. Review each plugin’s README for the third-party services it connects to.',
+      '<strong>Public uploads (manual only):</strong> Pressing <em>Upload (public)</em> in diagnostics posts the log bundle you reviewed to <code>bpa.st</code> (expires after 7 days). Enabling <em>Upload covers to Litterbox</em> uploads cover art temporarily to <code>litterbox.catbox.moe</code> for Discord Rich Presence.',
+      '<strong>Optional Beets install:</strong> Pressing <em>Download and install</em> fetches Beets packages from PyPI and verifies their hashes.',
+      '<strong>Local network only:</strong> Discord Rich Presence (local IPC, off by default), DLNA/Chromecast casting and your own media servers (Jellyfin, Plex, Navidrome, Subsonic, DLNA) talk only to your local network or the server addresses you configure.',
+    ],
+    contactHeading: '5. Contact',
+    contactBody:
+      'Questions or privacy concerns can be raised publicly via {issues} or {discussions}. The complete technical breakdown inside the repository is also maintained in {privacyDoc}.',
+    backHome: '← Back to Chilpa',
+    seeTerms: 'Read Terms of Service →',
+  },
+  terms: {
+    slug: 'terms',
+    title: 'Terms of Service',
+    metaTitle: 'Terms of Service · Chilpa',
+    metaDescription:
+      'MIT license terms for the Chilpa desktop app, fair-use rules for chilpa.app hosted endpoints, third-party plugins and hardware safety notice.',
+    updated: 'Last updated: December 2026',
+    deck: 'Plain-language terms covering the open-source desktop application and the free hosted endpoints operated under chilpa.app.',
+    sections: [
+      {
+        heading: '1. The desktop software (MIT License)',
+        paragraphs: [
+          'Chilpa is free and open-source software released under the {license}. You may use, copy, modify and distribute the software in accordance with that license.',
+          'As stated in the MIT License, the software is provided "AS IS", without warranty of any kind, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose and non-infringement. The authors and copyright holders are not liable for any claim, damages or other liability arising from the use of the software.',
+        ],
+      },
+      {
+        heading: '2. Free hosted services (chilpa.app)',
+        paragraphs: [
+          'The website (chilpa.app), package repositories (pkgs.chilpa.app) and optional helper endpoints (api.chilpa.app and lyrics.chilpa.app) are provided free of charge on a best-effort basis, without any uptime guarantee or SLA.',
+          'We may rate-limit, restrict or block automated abuse, scraping or excessive traffic to keep these free-tier services usable for everyone, and we may modify or discontinue any hosted endpoint at any time. Chilpa remains usable offline regardless of hosted service availability.',
+        ],
+      },
+      {
+        heading: '3. Your content and external services',
+        paragraphs: [
+          'Chilpa is a neutral local-first music player and library manager. Chilpa does not host, sell, or distribute copyrighted audio.',
+          'You are solely responsible for the files you play, the self-hosted servers you connect, and for complying with applicable copyright laws and the terms of service of any external service you choose to access.',
+        ],
+      },
+      {
+        heading: '4. Third-party plugins',
+        paragraphs: [
+          'Official plugins are maintained under the Chilpa catalog; third-party plugins are built and maintained by independent authors. While Chilpa isolates plugins in WebAssembly or OS sandboxes with explicit permission prompts, installing and using third-party plugins is at your own discretion and risk.',
+        ],
+      },
+      {
+        heading: '5. Audio hardware and hearing safety',
+        paragraphs: [
+          'Bit-perfect output modes (such as direct ALSA, PipeWire exclusive, WASAPI exclusive, ASIO or CoreAudio Hog Mode) and DSP processing can bypass software volume mixers and send full-scale (100%) digital output directly to your DAC or amplifier. Always verify your hardware volume levels before starting playback to protect your hearing and equipment.',
+        ],
+      },
+      {
+        heading: '6. Trademarks',
+        paragraphs: [
+          'All third-party product names, logos and brands mentioned on this site or inside Chilpa (including operating systems, media servers, audio devices and external services) are the property of their respective owners and do not imply endorsement or affiliation.',
+        ],
+      },
+      {
+        heading: '7. Changes and contact',
+        paragraphs: [
+          'These terms may be updated as Chilpa evolves; the latest version is always published on this page. Questions can be raised on {issues} or {discussions}.',
+        ],
+      },
+    ],
+    backHome: '← Back to Chilpa',
+    seePrivacy: 'Read Privacy Policy →',
+  },
   footer: {
     source: 'GitHub',
     discussions: 'Discussions',
@@ -344,6 +461,8 @@ export default {
     kofi: 'Ko-fi',
     story: 'Story',
     downloads: 'Downloads',
+    privacy: 'Privacy',
+    terms: 'Terms',
   },
   lightbox: {
     label: 'Screenshot full view',

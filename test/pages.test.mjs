@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import en from '../src/i18n/en.mjs'
 import es from '../src/i18n/es.mjs'
-import { downloadsPage, homePage, robotsTxt, rootPage, sitemap, storyPage, themeScript } from '../src/pages.mjs'
+import { downloadsPage, homePage, privacyPage, robotsTxt, rootPage, sitemap, storyPage, termsPage, themeScript } from '../src/pages.mjs'
 import { buildDownloads, formatSize } from '../src/releases.mjs'
 
 const locales = { es, en }
@@ -143,6 +143,28 @@ test('the story page renders in both languages with timeline poster, accessible 
   }
 })
 
+test('privacy and terms pages render in both languages with analytics disclosure, MIT notice and zero inline styles', () => {
+  for (const lang of ['es', 'en']) {
+    const privacy = privacyPage(context(lang))
+    const ownPrivacy = lang === 'es' ? 'https://chilpa.app/es/privacidad/' : 'https://chilpa.app/en/privacy/'
+    assert.match(privacy, new RegExp(`<link rel="canonical" href="${ownPrivacy}">`))
+    assert.match(privacy, /Umami Cloud/)
+    assert.match(privacy, /GoatCounter/)
+    assert.match(privacy, /api\.chilpa\.app/)
+    assert.match(privacy, /lyrics\.chilpa\.app/)
+    assert.doesNotMatch(privacy, /<\/(?:p|li|tr|th)>,/)
+    assert.doesNotMatch(privacy, /\sstyle="/)
+
+    const terms = termsPage(context(lang))
+    const ownTerms = lang === 'es' ? 'https://chilpa.app/es/terminos/' : 'https://chilpa.app/en/terms/'
+    assert.match(terms, new RegExp(`<link rel="canonical" href="${ownTerms}">`))
+    assert.match(terms, /MIT License/)
+    assert.match(terms, /github\.com\/vicrodh\/chilpa\/blob\/main\/LICENSE/)
+    assert.doesNotMatch(terms, /<\/(?:p|h2)>,/)
+    assert.doesNotMatch(terms, /\sstyle="/)
+  }
+})
+
 test('hero capture has high priority and srcset; dual-theme showcase captures keep hidden theme lazy', () => {
   const page = homePage(context('en'))
   const hero = page.slice(page.indexOf('class="hero-frame hero-capture"'))
@@ -164,7 +186,7 @@ test('structured data cannot close its script element', () => {
   assert.equal(jsonLd(page)[1].description, '</script><b>')
 })
 
-test('the sitemap lists the six pages with their translations, and robots.txt points to it', () => {
+test('the sitemap lists all ten pages with their translations, and robots.txt points to it', () => {
   const xml = sitemap(locales, downloads.release)
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
   assert.deepEqual(locs, [
@@ -174,6 +196,10 @@ test('the sitemap lists the six pages with their translations, and robots.txt po
     'https://chilpa.app/en/downloads/',
     'https://chilpa.app/es/historia/',
     'https://chilpa.app/en/story/',
+    'https://chilpa.app/es/privacidad/',
+    'https://chilpa.app/en/privacy/',
+    'https://chilpa.app/es/terminos/',
+    'https://chilpa.app/en/terms/',
   ])
   assert.equal((xml.match(/<lastmod>2026-12-06<\/lastmod>/g) ?? []).length, 2)
   assert.equal(robotsTxt(), 'User-agent: *\nAllow: /\n\nSitemap: https://chilpa.app/sitemap.xml\n')

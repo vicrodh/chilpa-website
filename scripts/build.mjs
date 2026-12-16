@@ -21,11 +21,15 @@ import {
   homePage,
   languageScript,
   notFoundPage,
+  privacyPage,
+  privacyPath,
   robotsTxt,
   rootPage,
   sitemap,
   storyPage,
   storyPath,
+  termsPage,
+  termsPath,
   themeScript,
 } from '../src/pages.mjs'
 import { buildDownloads, fetchReleases, stableReleases } from '../src/releases.mjs'
@@ -121,6 +125,18 @@ for (const lang of site.languages) {
   writeFileSync(
     join(storyDir, 'index.html'),
     storyPage({ t: locales[lang], lang, locales, downloads, releases, captures, assets, csp: contentSecurityPolicy([themeScript]) }),
+  )
+  const privacyDir = join(dist, privacyPath(locales[lang]))
+  mkdirSync(privacyDir, { recursive: true })
+  writeFileSync(
+    join(privacyDir, 'index.html'),
+    privacyPage({ t: locales[lang], lang, locales, downloads, releases, captures, assets, csp: contentSecurityPolicy([themeScript]) }),
+  )
+  const termsDir = join(dist, termsPath(locales[lang]))
+  mkdirSync(termsDir, { recursive: true })
+  writeFileSync(
+    join(termsDir, 'index.html'),
+    termsPage({ t: locales[lang], lang, locales, downloads, releases, captures, assets, csp: contentSecurityPolicy([themeScript]) }),
   )
 }
 
