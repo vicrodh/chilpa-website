@@ -153,6 +153,17 @@ export const stores = [
     ].join('\n'),
     enabled: true,
   },
+  {
+    id: 'gentoo',
+    platform: 'linux',
+    label: 'Gentoo',
+    icon: 'terminal-2',
+    command: [
+      'eselect repository add chilpa git https://github.com/vicrodh/chilpa-overlay.git',
+      'emerge --sync chilpa && emerge media-sound/chilpa-bin',
+    ].join('\n'),
+    enabled: true,
+  },
   { id: 'homebrew', platform: 'macos', label: 'Homebrew', icon: 'terminal-2', command: null, enabled: false },
 ]
 

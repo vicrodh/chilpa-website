@@ -11,13 +11,23 @@
 //
 // `shape` sets the placeholder's proportions until the real file exists.
 export const captures = {
+  'hero-split': { shape: 'wide' },
   'main-window': { shape: 'wide' },
+  'signal-path': { shape: 'half' },
   'output-indicator': { shape: 'half' },
   'hifi-wizard': { shape: 'half' },
-  'artist-page': { shape: 'wide' },
+  'genres-metal': { shape: 'wide' },
   'library-refine': { shape: 'wide' },
+  compositions: { shape: 'wide' },
+  'artist-page': { shape: 'wide' },
   devices: { shape: 'wide' },
+  'immersive-terrain': { shape: 'wide' },
+  'layout-lyrics': { shape: 'wide' },
   immersive: { shape: 'half' },
+  'dsp-eq': { shape: 'wide' },
+  'plugins-manager': { shape: 'half' },
+  'plugin-chilpa-nest': { shape: 'half' },
+  'timeline-2022-2026': { shape: 'wide' },
   'settings-privacy': { shape: 'strip' },
 }
 

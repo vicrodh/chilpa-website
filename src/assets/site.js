@@ -17,27 +17,25 @@
     },
   }
 
-  // Theme: dark unless the visitor picked light, which the inline script in
-  // <head> already applied; this keeps the toggle's label and the browser's
-  // theme color in step.
+  // Theme toggle (dark by default, neutral charcoal #0c0c0e).
   const toggle = document.querySelector('[data-theme-toggle]')
   const themeColor = document.querySelector('meta[name="theme-color"]')
   const applyTheme = (theme) => {
     root.setAttribute('data-theme', theme)
-    themeColor?.setAttribute('content', theme === 'dark' ? '#140A0B' : '#ffffff')
+    themeColor?.setAttribute('content', theme === 'dark' ? '#0c0c0e' : '#ffffff')
     if (!toggle) return
     const label = theme === 'dark' ? toggle.dataset.labelLight : toggle.dataset.labelDark
     toggle.setAttribute('aria-label', label)
     toggle.title = label
   }
-  applyTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light')
+  applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark')
   toggle?.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
     storage.set('chilpa-theme', next)
     applyTheme(next)
   })
 
-  // Language: remember the choice and keep the section in view.
+  // Language switch: persist preference and preserve section hash.
   for (const link of document.querySelectorAll('[data-lang-switch]')) {
     link.addEventListener('click', () => {
       storage.set('chilpa-lang', link.dataset.langSwitch)
@@ -45,7 +43,7 @@
     })
   }
 
-  // Download buttons: the visitor's system goes first, with its architecture.
+  // Platform and architecture detection for the hero download buttons.
   const detectPlatform = () => {
     const agent = navigator.userAgent
     if (/Android|iPhone|iPad|iPod/i.test(agent)) return null
@@ -64,7 +62,7 @@
         if (architecture === 'arm') return 'arm64'
         if (architecture === 'x86') return 'x86_64'
       } catch {
-        // Fall through to the user agent string.
+        // Fall through to userAgent sniffing.
       }
     }
     return /aarch64|arm64|armv8/i.test(navigator.userAgent) ? 'arm64' : null
@@ -87,50 +85,131 @@
     }
   }
 
-  // Contents: mark the section being read.
-  const tocLinks = new Map([...document.querySelectorAll('[data-toc]')].map((link) => [link.dataset.toc, link]))
-  const sections = [...tocLinks.keys()].map((id) => document.getElementById(id)).filter(Boolean)
-  let active = null
-  let pending = false
-  const markActive = () => {
-    pending = false
-    const line = window.innerHeight * 0.3
-    let current = sections[0]?.id
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top <= line) current = section.id
+  // Interactive Feature Showcase tabs.
+  const tabBar = document.querySelector('[data-tabs]')
+  if (tabBar) {
+    const tabs = [...tabBar.querySelectorAll('[data-tab]')]
+    const panels = [...document.querySelectorAll('[data-panel]')]
+    const activateTab = (id) => {
+      for (const tab of tabs) {
+        const active = tab.dataset.tab === id
+        tab.setAttribute('aria-selected', String(active))
+        tab.tabIndex = active ? 0 : -1
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.panel !== id
+      }
     }
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-      current = sections.at(-1)?.id
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => activateTab(tab.dataset.tab))
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+        event.preventDefault()
+        const index = tabs.indexOf(tab)
+        const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length]
+        activateTab(next.dataset.tab)
+        next.focus()
+      })
     }
-    if (current === active) return
-    active = current
-    for (const [id, link] of tocLinks) {
-      if (id === current) {
-        link.setAttribute('aria-current', 'true')
-        const strip = link.closest('.toc')
-        if (strip && strip.scrollWidth > strip.clientWidth) {
-          strip.scrollTo({ left: link.offsetLeft - strip.clientWidth / 3 })
-        }
-      } else {
-        link.removeAttribute('aria-current')
+    const requested = new URLSearchParams(location.search).get('tab')
+    if (requested && tabs.some((tab) => tab.dataset.tab === requested)) {
+      activateTab(requested)
+    }
+  }
+
+  // Downloads split buttons: full-width Linux drawer + mini Windows/macOS flyouts.
+  const linuxBtn = document.querySelector('[data-linux-drawer-btn]')
+  const linuxDrawer = document.getElementById('linux-drawer')
+  const linuxCard = document.querySelector('[data-dl-card="linux"]')
+  const flyoutBtns = [...document.querySelectorAll('[data-flyout]')]
+
+  const closeAllFlyouts = () => {
+    for (const button of flyoutBtns) {
+      button.setAttribute('aria-expanded', 'false')
+      const menu = document.getElementById(button.dataset.flyout)
+      if (menu) menu.hidden = true
+    }
+  }
+
+  const closeLinuxDrawer = () => {
+    if (!linuxDrawer || !linuxBtn) return
+    linuxDrawer.hidden = true
+    linuxBtn.setAttribute('aria-expanded', 'false')
+    linuxCard?.classList.remove('is-open')
+  }
+
+  if (linuxBtn && linuxDrawer) {
+    linuxBtn.addEventListener('click', (event) => {
+      event.stopPropagation()
+      closeAllFlyouts()
+      const open = linuxDrawer.hidden
+      linuxDrawer.hidden = !open
+      linuxBtn.setAttribute('aria-expanded', String(open))
+      linuxCard?.classList.toggle('is-open', open)
+    })
+  }
+
+  for (const button of flyoutBtns) {
+    button.addEventListener('click', (event) => {
+      event.stopPropagation()
+      const target = document.getElementById(button.dataset.flyout)
+      if (!target) return
+      const willOpen = target.hidden
+      closeAllFlyouts()
+      if (willOpen) {
+        closeLinuxDrawer()
+        target.hidden = false
+        button.setAttribute('aria-expanded', 'true')
+      }
+    })
+  }
+
+  if (flyoutBtns.length || linuxBtn) {
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.split-wrap')) closeAllFlyouts()
+    })
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeAllFlyouts()
+        closeLinuxDrawer()
+      }
+    })
+    const params = new URLSearchParams(location.search)
+    if (params.get('linux') === 'open' && linuxDrawer && linuxBtn) {
+      linuxDrawer.hidden = false
+      linuxBtn.setAttribute('aria-expanded', 'true')
+      linuxCard?.classList.add('is-open')
+    }
+    const flyoutParam = params.get('flyout')
+    if (flyoutParam) {
+      const target = document.getElementById(`flyout-${flyoutParam}`)
+      const trigger = document.querySelector(`[data-flyout="flyout-${flyoutParam}"]`)
+      if (target && trigger) {
+        target.hidden = false
+        trigger.setAttribute('aria-expanded', 'true')
       }
     }
   }
-  if (sections.length) {
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (pending) return
-        pending = true
-        requestAnimationFrame(markActive)
-      },
-      { passive: true },
-    )
-    window.addEventListener('resize', markActive)
-    markActive()
+
+  // Copy buttons for install / repository / quarantine commands.
+  for (const button of document.querySelectorAll('[data-copy]')) {
+    const label = button.getAttribute('aria-label')
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy)
+      } catch {
+        return
+      }
+      button.classList.add('is-copied')
+      button.setAttribute('aria-label', button.dataset.labelCopied)
+      setTimeout(() => {
+        button.classList.remove('is-copied')
+        button.setAttribute('aria-label', label)
+      }, 1800)
+    })
   }
 
-  // Changes between versions: the releases after "from", up to and including "to".
+  // Changes between versions on the downloads page.
   const changes = document.querySelector('[data-changes]')
   const from = changes?.querySelector('[data-changes-from]')
   const to = changes?.querySelector('[data-changes-to]')
@@ -151,21 +230,31 @@
     showRange()
   }
 
-  // Copy buttons for install commands.
-  for (const button of document.querySelectorAll('[data-copy]')) {
-    const label = button.getAttribute('aria-label')
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy)
-      } catch {
-        return
-      }
-      button.classList.add('is-copied')
-      button.setAttribute('aria-label', button.dataset.labelCopied)
-      setTimeout(() => {
-        button.classList.remove('is-copied')
-        button.setAttribute('aria-label', label)
-      }, 2000)
+  // Universal lightbox for screenshots and timeline poster.
+  const lightbox = document.getElementById('shot-lightbox')
+  const lightboxImg = document.getElementById('shot-lightbox-img')
+  const lightboxCap = document.getElementById('shot-lightbox-cap')
+  const lightboxClose = document.getElementById('shot-lightbox-close')
+  if (lightbox && lightboxImg) {
+    const openLightbox = (src, alt, caption) => {
+      lightboxImg.src = src
+      lightboxImg.alt = alt || caption || ''
+      if (lightboxCap) lightboxCap.textContent = caption || alt || ''
+      lightbox.showModal()
+    }
+    for (const img of document.querySelectorAll('img[data-zoom]')) {
+      img.addEventListener('click', () => {
+        openLightbox(img.dataset.zoomSrc || img.currentSrc || img.src, img.alt, img.dataset.zoom)
+      })
+    }
+    for (const trigger of document.querySelectorAll('[data-zoom-trigger]')) {
+      trigger.addEventListener('click', () => {
+        openLightbox(trigger.dataset.zoomTrigger, trigger.dataset.zoomCap, trigger.dataset.zoomCap)
+      })
+    }
+    lightboxClose?.addEventListener('click', () => lightbox.close())
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox) lightbox.close()
     })
   }
 })()

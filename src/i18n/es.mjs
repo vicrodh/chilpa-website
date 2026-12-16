@@ -5,15 +5,16 @@ export default {
   meta: {
     title: 'Chilpa · Reproductor de música bit-perfect para Linux, Windows y macOS',
     description:
-      'Reproductor de música y gestor de biblioteca de código abierto para Linux, Windows y macOS. Bit-perfect, DSD nativo, Jellyfin, Plex y Navidrome. Sin telemetría.',
+      'Reproductor de escritorio y gestor de biblioteca de código abierto en Rust y Qt 6 para Linux, Windows y macOS. Salida directa al DAC, DSD nativo, taxonomía de géneros, Jellyfin, Plex, Navidrome, DSP paramétrico y plugins en sandbox. Sin telemetría.',
     ogImageAlt: 'Logotipo de Chilpa: una avispa con audífonos junto al nombre CHILPA',
   },
   nav: {
     label: 'Principal',
     features: 'Funciones',
+    specs: 'Ficha técnica',
     plugins: 'Plugins',
     downloads: 'Descargas',
-    community: 'Comunidad',
+    story: 'Historia',
     github: 'Código en GitHub',
     reddit: 'Chilpa en Reddit (r/Chilpa)',
     toDark: 'Modo oscuro',
@@ -21,163 +22,347 @@ export default {
     language: 'Idioma',
   },
   hero: {
-    title: 'Reproductor de música bit-perfect para Linux, Windows y macOS.',
-    tagline: 'Un reproductor para gobernarlos a todos.',
-    lead: 'Gestor de biblioteca y reproductor de código abierto. Lo local primero, hecho para colecciones de decenas de miles de pistas.',
-    fromCreator: 'Del creador de {qbz}',
+    title: 'Tu música, bit\u2011perfect.',
+    titleLine2: 'Biblioteca local y tus propios servidores.',
+    lead: 'Reproductor de escritorio abierto en Rust y Qt 6 diseñado para colecciones grandes. Salida directa al DAC, DSD nativo, taxonomía jerárquica de géneros, Jellyfin, Plex y Navidrome, DSP paramétrico en tiempo real y plugins en sandbox. Libre, MIT, offline-first.',
     downloadFor: 'Descargar para {platform}',
-    allDownloads: 'Ver todas las descargas',
-    installLabel: 'O instala desde la terminal en Linux y macOS',
+    terminalAndMac: 'Instalador de terminal y cuarentena macOS',
+    allDownloads: 'Todos los paquetes y SHA-256',
+    story: 'Historia',
   },
-  toc: {
-    title: 'Índice',
-    bitPerfect: 'Bit-perfect',
-    library: 'Biblioteca',
-    devices: 'Device Sync',
-    lyrics: 'Letras e inmersiva',
-    plugins: 'Plugins y SDK',
-    privacy: 'Privacidad',
-    platforms: 'Plataformas',
-    community: 'Comunidad',
-    faq: 'Preguntas frecuentes',
+  features: {
+    title: 'Funciones',
+    tabs: [
+      { id: 'bit-perfect', label: 'Bit-perfect y HiFi Wizard' },
+      { id: 'genres', label: 'Géneros y Taxonomía' },
+      { id: 'refine', label: 'Biblioteca y Refine' },
+      { id: 'servers', label: 'Artistas y Servidores' },
+      { id: 'devices', label: 'Device Sync' },
+      { id: 'immersive', label: 'Inmersiva y Letras' },
+      { id: 'dsp', label: 'DSP y Ecualizador' },
+    ],
+    bitPerfect: {
+      title: 'Ruta de señal exacta, verificada en tu DAC real.',
+      body: 'El diálogo de salida muestra el formato real que llega a tu hardware y si hubo algún procesamiento. HiFi Wizard inspecciona tu DAC y te da los pasos exactos de configuración — sin tocar el audio del sistema a tus espaldas.',
+      bullets: [
+        { strong: 'Linux:', text: 'ALSA directo <code>hw:</code> con reserva por D-Bus, PipeWire exclusivo y DSD nativo, JACK, PulseAudio.' },
+        { strong: 'Windows y macOS:', text: 'WASAPI compartido o exclusivo, host ASIO aislado fuera de proceso y CoreAudio en Hog Mode.' },
+        { strong: 'Físico y Hi-Res:', text: 'DSD64–512 nativo, DoP, imágenes SACD ISO estéreo y CD de audio (CD-DA).' },
+      ],
+      captions: {
+        signalPath: 'Audio y salida — ruta de señal en vivo, procesamiento activo y lectura del endpoint.',
+        hifiWizard: 'HiFi Wizard — sondea capacidades reales del DAC y muestra cada paso antes.',
+      },
+    },
+    genres: {
+      title: 'Taxonomía real de géneros, sin modificar tus etiquetas.',
+      body: 'Explora tu colección a través de un grafo estructurado de géneros con linajes padre, subgéneros, resolución de alias y distancia entre géneros — respaldado por más de 1,180 artes curados. Derivado en solo lectura desde tus etiquetas; Chilpa nunca reescribe tus archivos.',
+      bullets: [
+        { strong: 'Jerarquía y linaje:', text: 'Navega desde géneros amplios hasta subgéneros específicos, o agrupa subgéneros bajo sus géneros padre.' },
+        { strong: 'Resolución no destructiva:', text: 'Alias y variantes se resuelven automáticamente manteniendo intactos los tags de tus archivos.' },
+        { strong: 'Exploración por distancia:', text: 'Descubre géneros cercanos y subgéneros reales dentro de tu colección, no listas planas de texto.' },
+      ],
+    },
+    refine: {
+      title: 'Un lenguaje de consulta, tres formas de trabajar con decenas de miles de pistas.',
+      body: 'Haz clic en valores en Columnas, edita filas legibles en el panel Refine o escribe directo en la consola — los tres escriben la misma consulta. Soporta obras clásicas y composiciones, discos múltiples, ediciones de álbum, sellos y edición por lotes.',
+      bullets: [
+        { strong: 'Resolución transparente:', text: '"Leído como" muestra cuando el motor resolvió un compositor o alias, y te deja deshacerlo.' },
+        { strong: 'Obras clásicas y ediciones:', text: 'Vista dedicada de Composiciones por compositor, periodo, forma y grabaciones, más waveform completa de búsqueda.' },
+        { strong: 'Playlists inteligentes y estadísticas:', text: 'Guarda consultas como playlists inteligentes, exporta M3U8/XSPF/JSON y revisa tu historial y resúmenes locales.' },
+      ],
+      captions: {
+        refine: 'Biblioteca y Refine — Columnas, filas legibles y consola escribiendo la misma consulta.',
+        compositions: 'Composiciones — obras agrupadas por compositor, periodo, forma y grabaciones, con waveform completa.',
+      },
+    },
+    servers: {
+      title: 'Tus archivos locales y servidores propios en una sola biblioteca.',
+      body: 'Conecta servidores Jellyfin, Plex, Navidrome, OpenSubsonic o DLNA junto a tus carpetas locales. Envía audio directo a renderers DLNA/UPnP y Chromecast sin exponer credenciales de origen.',
+      bullets: [
+        { strong: 'Cuatro protocolos integrados:', text: 'Calificaciones y favoritos bidireccionales, playlists y descargas offline.' },
+        { strong: 'Páginas de artista completas:', text: 'Discografía, sellos, artistas relacionados, MusicBrainz, Discogs y soporte opcional de Beets.' },
+        { strong: 'Scrobbling y presencia:', text: 'Last.fm, ListenBrainz, Koito, Libre.fm y Discord Rich Presence opcional.' },
+      ],
+    },
+    devices: {
+      title: 'Sincroniza tu DAP sin sufrir con MTP ni Android File Transfer.',
+      body: 'Conecta tu reproductor por USB/MTP/ADB o inserta directo su microSD. Revisa un diff exacto de lo que se agregará o quitará antes de copiar, guarda historial por dispositivo y verifica los archivos transferidos contra corrupción.',
+      bullets: [
+        { strong: 'Tres transportes:', text: 'Volúmenes USB/SD montados, MTP (liberando bloqueos de KDE/GVfs limpiamente) y ADB.' },
+        { strong: 'Explora y verifica:', text: 'Inspecciona álbumes, artistas, pistas y carpetas en el DAP con desglose de espacio por origen y vista previa de cambios.' },
+      ],
+    },
+    immersive: {
+      title: 'Layouts flexibles, letras traducidas y visualizadores por GPU.',
+      body: 'Adapta el espacio de trabajo a tu manera — colapsa la barra lateral, mueve la barra de reproducción arriba, mantén letras sincronizadas con romanización y traducción en vivo, o cambia a modo inmersivo a pantalla completa.',
+      bullets: [
+        { strong: 'Letras sincronizadas y traducción:', text: 'Letras por línea y palabra (LRCLIB / embebidas) con romanización y traducción en línea.' },
+        { strong: '7 visualizadores GPU y 37 temas:', text: 'Visualizadores <code>QQuickRhiItem</code> (cero consumo al ocultarlos), Mini Player y 5 temas WCAG / daltonismo.' },
+        { strong: 'Teclado primero y 9 idiomas:', text: 'Paleta de comandos (<code>:seek</code>, <code>:loop</code>), atajos configurables y navegación <code>Vi</code> (<code>gg</code>, <code>5j</code>).' },
+      ],
+      captions: {
+        immersive: 'Modo inmersivo — visualizador de espectro 3D acelerado por GPU con controles mínimos.',
+        layout: 'Layout flexible — barra lateral colapsada, barra superior y letras en vivo con romanización y traducción.',
+      },
+    },
+    dsp: {
+      title: 'DSP local en tiempo real — bypass limpio cuando está apagado.',
+      body: 'DSP completo en punto flotante ejecutándose en local con cambios en caliente sin clics y asignaciones por salida. Importa perfiles de audífonos y corrección de sala directo desde AutoEQ, EqualizerAPO o REW.',
+      bullets: [
+        { strong: 'EQ y Tono:', text: 'EQ paramétrico por canal, EQ gráfico de 5–32 bandas, shelves de graves/agudos y gráfica de respuesta en vivo.' },
+        { strong: 'Estéreo y Dinámica:', text: 'Crossfeed, ancho M/S, balance, polaridad, retardo L/R, compresor, compuerta, expansor y limitador.' },
+        { strong: 'Sonoridad:', text: 'Análisis ReplayGain y EBU R128 con rampa suave; DSD nativo y DoP omiten procesamiento.' },
+      ],
+    },
   },
-  bitPerfect: {
-    title: 'Bit-perfect y HiFi Wizard',
-    body: 'La salida muestra el formato real que llega al DAC y si hubo procesamiento. En Linux, ALSA directo, PipeWire, PulseAudio y JACK; en Windows, WASAPI compartido o exclusivo y ASIO; en macOS, Core Audio en modo exclusivo. DSD nativo y DoP.',
-    formatsLabel: 'Formatos:',
-    formats: 'FLAC, ALAC, WAV, AIFF, MP3, Ogg Vorbis, Opus, DSD (DSF, DFF sin compresión DST, ISO de SACD) y CD de audio.',
-  },
-  library: {
-    title: 'Biblioteca',
-    body: 'Diseñada desde la base de datos para decenas de miles de pistas. Ediciones de un mismo álbum, discos múltiples, obras clásicas y compositores, sellos y editor de metadatos.',
-    more: 'Varias colas, playlists, playlists inteligentes y búsqueda. Estadísticas con historial y exportación. Scrobbling a Last.fm y ListenBrainz.',
-    refineBody:
-      'Una consulta, tres formas de editarla. En Columnas, un clic incluye un valor y − lo excluye. El panel muestra cada condición como una fila legible, con grupos de "todas" o "cualquiera". La consola acepta la misma consulta como texto. Las tres escriben la misma consulta.',
-    readAs:
-      '"Leído como" muestra lo que el motor decidió por su cuenta, como un nombre resuelto a compositor o un alias, y puedes quitarlo.',
-  },
-  devices: {
-    title: 'Device Sync',
-    body: 'Sincroniza tu DAP, ya sea con el dispositivo conectado directo por USB o conectando su microSD. Fácil y rápido, sin el infierno de Android File Transfer en macOS ni el infierno del MTP en Linux: solo conectas y transfieres, con memoria e historial.',
-    verify: 'También puedes verificar tus transferencias, para que no haya más sorpresas de archivos corruptos a media sesión de escucha. Un guiño al pasado y a los buenos tiempos de iTunes.',
-  },
-  lyrics: {
-    title: 'Letras y vista inmersiva',
-    lyrics: 'Letras sincronizadas por línea y por palabra, con traducción a tu idioma.',
-    visuals: 'Visualizadores que reaccionan al audio, fondo tomado de la portada y mini reproductor.',
-    themes: '36 temas, uno automático y editor de temas. Nueve idiomas. Línea de comandos y atajos configurables; se usa entera sin mouse.',
+  pillars: [
+    {
+      title: 'Velocidad nativa, huella medida',
+      body: 'Escrito en Rust con interfaz Qt 6 / QML — sin navegador Electron ni demonios ocultos. Las compilaciones limpias en Linux se validan bajo un objetivo de &lt; 250 MiB de RSS en pruebas automáticas.',
+    },
+    {
+      title: 'Cada plugin corre en un sandbox real',
+      body: 'Las integraciones externas viven fuera del núcleo en WebAssembly (<code>wasmtime</code>) o sandboxes del sistema (<code>bubblewrap</code>, Flatpak Portal, macOS Seatbelt, Windows AppContainer) con permisos que apruebas.',
+    },
+    {
+      title: 'Cero telemetría, firewall offline real',
+      body: 'Cada servicio en línea (letras, MusicBrainz, Discogs, scrobbling, Discord) tiene su propio interruptor. El modo offline corta toda la red tanto en la capa HTTP de Rust como en Qt mientras lo local sigue sonando.',
+    },
+  ],
+  specs: {
+    title: 'Ficha técnica',
+    rows: [
+      {
+        label: 'Salidas de audio',
+        value:
+          '<strong>Linux:</strong> ALSA directo <code>hw:</code> (reserva D-Bus, mezclador HW), PipeWire exclusivo y DSD nativo, PulseAudio, JACK · <strong>Windows:</strong> WASAPI (compartido/exclusivo), ASIO fuera de proceso · <strong>macOS:</strong> CoreAudio (Hog Mode)',
+      },
+      {
+        label: 'Formatos y medios físicos',
+        value:
+          '<span class="spec-mono">FLAC · ALAC · WAV · AIFF · MP3 · AAC/MP4 · Vorbis · Opus · AC-3/E-AC-3 · DSD64–512 (DSF, DFF, DoP, PCM) · SACD ISO · CD de audio (Linux) · Radio ICY</span>',
+      },
+      {
+        label: 'DSP y análisis',
+        value:
+          'EQ paramétrico (por canal), EQ gráfico 5–32 bandas, Crossfeed, ancho/retardo estéreo, Compresor/Gate/Limitador · Importación: <span class="spec-mono">AutoEQ / EqualizerAPO / REW</span> · <span class="spec-mono">ReplayGain</span> y <span class="spec-mono">EBU R128</span> · AutoMix BPM/tonalidad · Seek waveform',
+      },
+      {
+        label: 'Servidores y envío',
+        value:
+          '<strong>Servidores integrados:</strong> Jellyfin, Plex, Navidrome, OpenSubsonic, DLNA MediaServer · <strong>Casting:</strong> DLNA/UPnP y Chromecast',
+      },
+      {
+        label: 'Biblioteca, géneros y dispositivos',
+        value:
+          'SQLite local, grafo jerárquico de taxonomía de géneros (linaje, subgéneros, alias, distancia y 1,180+ artes curados, solo lectura sobre tags), obras clásicas y composiciones, ediciones de álbum, consultas Refine 3-en-1, editor de tags por lotes, sync USB/SD/MTP/ADB',
+      },
+      {
+        label: 'Interfaz y accesibilidad',
+        value:
+          'Rust + Qt 6 / QML · Barra superior/inferior flexible y barra lateral colapsable · Romanización y traducción de letras en vivo · 7 visualizadores GPU (<code>QQuickRhiItem</code>) · Modos Mini e Inmersivo · 37 temas (5 WCAG/daltonismo + Auto) · 9 idiomas · Paleta de comandos y teclas Vi',
+      },
+      {
+        label: 'Seguridad y licencia',
+        value:
+          'Licencia <code>MIT</code> · Cero telemetría · Firewall offline · Secretos AES-GCM en el llavero del sistema · Helper aislado <code>chilpa-web-sign-in</code>',
+      },
+    ],
   },
   plugins: {
     title: 'Plugins y SDK',
-    body: 'Cada integración externa vive en su propio plugin. Plugins WebAssembly y nativos en sandbox (bubblewrap en Linux, AppContainer en Windows, Seatbelt en macOS); cada uno declara permisos que apruebas.',
+    intro:
+      'Mantén el núcleo ligero y agrega solo las integraciones que necesitas. Cada plugin declara de antemano sus dominios de red y rutas de disco.',
     names: {
+      nest: 'Chilpa Nest (estante de CDs y deck)',
       radio: 'Radio',
       podcasts: 'Podcasts',
       dsp: 'DSP y ecualizador',
       playlistImport: 'Importador de playlists',
       mood: 'Análisis de mood local (experimental)',
     },
-    sdkTitle: 'Escribe un plugin',
-    sdkBody: 'El SDK público documenta la API y los contratos, y da acceso al motor de reproducción.',
+    sdkTitle: 'Escribe tu propio plugin',
+    sdkBody:
+      'El SDK público documenta los contratos WASM y nativos en sandbox, declaración de permisos y hooks del motor de reproducción — desde integraciones externas hasta vistas completas como Chilpa Nest.',
     catalog: 'Catálogo oficial de plugins →',
+    captions: {
+      manager: 'Gestor de plugins — instala desde ZIP o repositorios y controla permisos por plugin.',
+      nest: 'Chilpa Nest — estante virtual de CDs y deck hi-fi construido como plugin de Chilpa.',
+    },
   },
-  privacy: {
-    title: 'Privacidad y modo offline',
-    body: 'Cero telemetría. Proxy de Chilpa, API de letras, MusicBrainz, Last.fm y ListenBrainz son opcionales, cada uno con su interruptor. El modo offline bloquea toda la red de Chilpa y de sus plugins; lo local sigue funcionando.',
+  faq: {
+    title: 'Preguntas frecuentes',
+    storyLink: 'Leer la historia completa (2022–2026) →',
+    items: [
+      {
+        q: '¿Chilpa es realmente libre y open source?',
+        a: 'Sí. Licencia MIT para siempre. Sin tier de pago, sin cuenta en la nube y sin funciones bloqueadas. Un reporte de bug, un PR o un comentario valen lo mismo que {sponsors} o {kofi}.',
+      },
+      {
+        q: '¿Necesito un servidor de música?',
+        a: 'No. Chilpa es local-first: apunta a tus carpetas y escucha. Jellyfin, Plex, Navidrome, Subsonic y los plugins son completamente opcionales.',
+      },
+      {
+        q: '¿Funciona en Windows y macOS?',
+        a: 'Sí. Windows 10/11 de 64 bits (MSI y ZIP portable, WASAPI + ASIO), macOS 14+ (DMG para Apple Silicon e Intel, CoreAudio) y Linux (AppImage, Flatpak, .deb, .rpm, AUR, Gentoo).',
+      },
+      {
+        q: '¿Chilpa está hecha con IA?',
+        a: 'Sí — con mucha asistencia de IA bajo arquitectura humana, ADRs, linters arquitectónicos automáticos y revisión continua en hardware real. {aiLink}',
+      },
+      {
+        q: '¿Qué hay del demonio headless y las apps móviles?',
+        a: 'Ambos están en el roadmap y llegarán juntos, para controlar Chilpa entre dispositivos usando estándares abiertos sin depender de protocolos *-connect propietarios.',
+      },
+      {
+        q: '¿Qué pasó con QBZ?',
+        a: 'Chilpa es el sucesor independiente y multifuente construido a partir de las lecciones y el feedback de la comunidad de {qbz}. {timelineLink}',
+      },
+    ],
+    aiLink: 'Leer la nota completa de transparencia →',
+    timelineLink: 'Ver la línea de tiempo completa →',
   },
   platforms: {
-    title: 'Plataformas y descargas',
+    title: 'Descargas',
+    allPackagesLink: 'Todos los paquetes, notas de versión y SHA-256 →',
+    moreOptions: 'Más opciones de descarga para {platform}',
+    linuxDrawerTitle: 'Paquetes y repositorios para Linux',
+    directDownloads: 'Descargas directas',
+    stores: 'Repositorios y tiendas',
     recommended: 'Recomendado',
     download: 'Descargar',
     downloadArch: 'Descargar {format} para {arch}',
-    stores: 'Repositorios y tiendas',
-    flathubNote: 'El Flatpak sale del repositorio propio de Chilpa. Chilpa se enviará a Flathub en unos meses, cuando la aplicación esté más madura y estable.',
-    quarantineTitle: 'Si macOS no deja abrir Chilpa, quita la marca de cuarentena una sola vez:',
-    quarantine: { installer: 'Instalaste con el script', manual: 'Instalaste desde el DMG o el ZIP' },
+    flathubNote:
+      'El Flatpak sale del repositorio propio de Chilpa. Chilpa se enviará a Flathub cuando la aplicación esté más madura y estable.',
+    terminalTitle: 'Instala desde la terminal (Linux y macOS)',
+    quarantineTitle: 'Primer arranque en macOS (quitar marca de cuarentena una vez)',
+    quarantineNote:
+      'Todavía sin notarizar por Apple. Si macOS no deja abrir Chilpa, quita el atributo de cuarentena según cómo instalaste:',
+    quarantine: { installer: 'Instalaste con el script', manual: 'Instalaste desde DMG o ZIP' },
     copy: 'Copiar',
     copied: 'Copiado',
     unavailable: 'Los paquetes están en la página de releases en GitHub.',
     toReleases: 'Releases en GitHub',
+    supportCopy:
+      'Chilpa es libre y MIT para siempre. Si se gana un lugar en tu equipo de escucha, puedes apoyar su desarrollo.',
+    sponsorsBtn: 'GitHub Sponsors',
+    kofiBtn: 'Ko-fi',
     changes: 'Cambios entre versiones',
     from: 'de',
     to: 'a',
     allReleases: 'Ver todos los releases en GitHub →',
     noNotes: 'Este release no tiene notas.',
   },
-  community: {
-    title: 'Comunidad',
-    discussions: 'Discussions',
-    reddit: 'Reddit',
-    issues: 'Issues',
-    source: 'Código',
-  },
-  faq: {
-    title: 'Preguntas frecuentes',
-    note: 'Aviso: esta sección está llena de referencias a QBZ.',
-    yes: "Sí",
-    ringQuote: 'Ash Nazg durbatulûk, ash Nazg gimbatul, ash Nazg thrakatulûk agh burzum-ishi krimpatul',
-    items: [
-      {
-        q: "¿Chilpa está hecha con IA?",
-        a: [
-          "{yes}. Chilpa está hecha con mucha asistencia de IA. El diseño del software y la arquitectura son enteramente humanos.",
-          "Cuando empecé {qbz} era para mí: lo hice porque el servicio de streaming que usaba no tenía cliente para Linux, y aunque admiro mucho a Strawberry (Chilpa toma varias de sus funciones como inspiración), tengo una relación de amor/odio con él, así que ni quería usar el reproductor web ni quería pelear con el buscador de Strawberry. Primero hice un cliente pequeño de CLI basado en los downloaders de Python, luego lo convertí en una API, después caí en el hype de Rust —para bien— y decidí migrar el proyecto a ese lenguaje, todo a mano, como POC, como hobby. Cuando los LLMs llegaron al mainstream, desempolvé el proyecto y entonces vio la luz: durante sus 9 meses de vida se convirtió en el reproductor de streaming open source de referencia. Su core era código escrito a mano y su evolución fue asistida por IA; al final quedó en mitad y mitad.",
-          "Chilpa es un refactor de QBZ. Su diseño y su arquitectura vienen de ahí: la lógica, los ADR y, sobre todo, el feedback de la comunidad. Yo tomo esas decisiones y los agentes escriben el código con base en ellas. Está hecha con responsabilidad, con buenas prácticas, ADR, SOLID y los workflows que uso en mi trabajo real.",
-          "No es un proyecto de fin de semana. Aun con el código base de QBZ, y aunque pude haberlo hecho, no les di el código a los agentes para pedirles que lo replicaran. Cada parte, aun las que ya estaban probadas y funcionaban a los ojos de los usuarios, ha sido refactorizada, revisada y probada de forma continua. Como QBZ, Chilpa es software de la comunidad para la comunidad, y se mantiene gracias al feedback, los issues y los PRs.",
-          "Los textos en inglés y en español los reviso yo, y contribuidores revisaron y corrigieron el chino tradicional y el alemán. Las demás traducciones están hechas con IA y todavía no las revisa un hablante nativo; las correcciones son bienvenidas.",
-          "Las contribuciones hechas con ayuda de IA también son bienvenidas; {contributing} dice cómo declarar los modelos usados.",
-          "Agentes usados: Opus, Fable, Astra, Sol, Kimi 3 y Neon. No hay una base fija de versiones ni de cantidad de uso; varía según la versión de cada agente y el trabajo, semana con semana, mes con mes.",
-        ],
-      },
-      {
-        q: '¿Por qué hacer Chilpa?',
-        a: 'Podría empezar el discurso como todos: "No había una aplicación así y decidí hacer la mía". Lo cierto es que hoy el mercado de apps de música es muy amplio; cada semana aparecen nuevas, unas con una función, otras con otra. Chilpa existe porque cuando murió QBZ, mi TDAH se quedó sin hiperfoco, y no es bonito que a una persona con TDAH le quiten su hiperfoco de forma abrupta. Esa es la razón principal. La segunda, pero no menos importante: QBZ no solo evidenció que hay un vacío que llenar, también recolectó muchísimo feedback de la comunidad, que le dio vida y la hizo relevante. Ignorar esa retroalimentación, el know-how y los reportes de bugs sería casi un pecado. Las empresas pagan por la retroalimentación que QBZ recibió amablemente de cada usuario que la utilizó, y hay empresas (cof, cof) que deciden simplemente ignorar a su comunidad, la que paga. En el mundo open source hacemos las cosas distinto. Por eso existe Chilpa, y si tiene la mitad de los usuarios que tuvo QBZ, con eso ya será un éxito.',
-      },
-      {
-        q: 'Ya probé Chilpa, deberías comercializarla.',
-        a: 'No. Chilpa es y será siempre libre y de código abierto. Aunque haya sponsors o lo que sea, jamás tendrá un tier ni funciones premium. Un comentario, un donativo, un PR o un issue son igual de valiosos.',
-      },
-      {
-        q: 'Lo de "un reproductor para gobernarlos a todos" es muy pretencioso, ¿no crees?',
-        a: 'Ah, sí. No lo escribí con aires de grandeza, sino como una referencia: {quote}.',
-      },
-      {
-        q: '¿Funciona en Windows?',
-        a: 'Sí, desde la versión 0.1.4: Windows 10 y 11 de 64 bits, con instalador MSI o ZIP portable. Salida por WASAPI, compartida o exclusiva, y DSD nativo por ASIO. Las compilaciones todavía no tienen firma de código, así que SmartScreen pide confirmación la primera vez.',
-      },
-      {
-        q: '¿Qué hay del demonio headless?',
-        a: 'Por supuesto. La idea es que Chilpa no dependa de los *-connect de los servicios de streaming. De nuevo: una sola opción, con estándares de uso, fácil de usar.',
-      },
-      {
-        q: '¿Habrá versión para móvil?',
-        a: 'Sí. Irá de la mano con la versión headless.',
-      },
-    ],
-  },
-  footer: {
-    source: 'Código',
-    releases: 'Releases',
-    sdk: 'SDK',
-    plugins: 'Plugins',
-  },
   downloads: {
     slug: 'descargas',
     title: 'Descargar Chilpa',
     metaTitle: 'Descargar Chilpa para Windows, macOS y Linux',
     metaDescription:
-      'Descarga Chilpa, reproductor de música de código abierto: instalador MSI y ZIP portable para Windows, DMG para macOS (Apple Silicon e Intel), AppImage, .deb, .rpm, Flatpak y AUR para Linux. Con sumas SHA-256 y el historial de cambios.',
+      'Descarga Chilpa, reproductor de música de código abierto: instalador MSI y ZIP portable para Windows, DMG para macOS (Apple Silicon e Intel), AppImage, .deb, .rpm, Flatpak, AUR y Gentoo para Linux. Con sumas SHA-256 e historial de cambios.',
     releaseNotes: 'Notas de la versión',
     checksums: 'Sumas SHA-256',
     terminal: 'Instalar desde la terminal (Linux y macOS)',
     category: 'Reproductor de música',
   },
+  story: {
+    slug: 'historia',
+    title: 'De un script de terminal a Chilpa.',
+    metaTitle: 'Historia y transparencia sobre IA · Chilpa',
+    metaDescription:
+      'Por qué existe Chilpa, cuatro años de evolución desde qobuz-dl y QBZ hasta una arquitectura limpia en Rust + Qt 6, y un relato honesto sobre el uso de IA.',
+    deck: 'Por qué existe Chilpa, cómo cuatro años de experimentos de audio llevaron a una arquitectura limpia en Rust + Qt 6, y un relato honesto sobre cómo se usa IA en el código.',
+    timelineHeading: 'El camino de cuatro años (2022–2026)',
+    posterCaption: 'De qobuz-dl a Chilpa (2022–2026) · Clic en la imagen para verla en grande',
+    zoomBtn: 'Ampliar',
+    rawImage: 'Abrir imagen original ↗',
+    textVersionSummary: 'Leer versión en texto de la línea de tiempo (accesible)',
+    timelineItems: [
+      {
+        year: '2022',
+        title: 'El origen — qobuz-dl:',
+        body: 'Descargas manuales de playlists por terminal; desarrollo 100% tradicional a mano, cero IA.',
+      },
+      {
+        year: 'Ago 2024',
+        title: 'Mini API en Python:',
+        body: 'Controlador de audio en CLI escrito a mano (cli_player.py) para reproducir, saltar y pausar desde la terminal.',
+      },
+      {
+        year: '2025',
+        title: 'Reescritura en Rust y ALSA directo:',
+        body: 'Reescritura del backend en Rust para aprender el lenguaje y lograr reproducción directa por ALSA 24-bit/96kHz viendo los LEDs del DAC.',
+      },
+      {
+        year: 'Ene 2026',
+        title: 'Nace QBZ (Tauri):',
+        body: 'Primera interfaz gráfica de escritorio asistida por agentes sobre el backend de audio en Rust.',
+      },
+      {
+        year: 'Mar–Jul 2026',
+        title: 'La etapa en Slint:',
+        body: 'Migración a Slint y 3 semanas construyendo drag-and-drop a medida justo antes de que saliera soporte nativo — frustración y reinicio.',
+      },
+      {
+        year: 'Ago 2026',
+        title: 'Pivote a Qt 6:',
+        body: 'Cambio completo a Qt 6 por rendimiento nativo, estabilidad y madurez en escritorio.',
+      },
+      {
+        year: 'Sep 2026',
+        title: 'Pre-C&D amistoso y diseño de sistemas:',
+        body: 'QBZ se detiene; paso de código directo a ADRs, grafos de dependencias, especificaciones y roadmaps.',
+      },
+      {
+        year: '29 Oct 2026',
+        title: 'Chilpa v0.1.1:',
+        body: 'Renacimiento desde cero, local-first, modular y audiófilo, con motor bit-perfect y SDK abierto de plugins.',
+      },
+    ],
+    whyHeading: '¿Por qué hacer Chilpa?',
+    whyParagraphs: [
+      'Podría empezar el discurso como todos: "No había una aplicación así y decidí hacer la mía". Lo cierto es que hoy el mercado de apps de música es enorme; cada semana aparecen nuevas, unas con una función y otras con otra. Chilpa existe porque cuando murió {qbz}, mi TDAH se quedó sin hiperfoco, y no es bonito que a una persona con TDAH le quiten su hiperfoco de golpe.',
+      'La segunda razón, igual de importante: QBZ no solo mostró que había un vacío que llenar, también reunió una cantidad extraordinaria de feedback real de la comunidad, trazas de hardware y reportes de bugs. Ignorar ese know-how habría sido casi un pecado. Las empresas pagan por la retroalimentación que QBZ recibió de sus usuarios y muchas deciden ignorarlos. En el software libre hacemos las cosas distinto.',
+      'Chilpa es y será siempre libre y MIT. Aunque haya sponsors o donaciones, jamás tendrá un tier ni funciones premium. Un comentario, un donativo, una traducción, un PR o un issue tienen exactamente el mismo valor.',
+    ],
+    aiHeading: '¿Chilpa está hecha con IA?',
+    yes: 'Sí.',
+    aiParagraphs: [
+      '{yes} Chilpa está hecha con mucha asistencia de agentes de IA, mientras que el diseño del software, las decisiones de producto, los ADRs y la arquitectura son humanos.',
+      'Cuando empecé {qbz} era para mí: primero un cliente pequeño en CLI basado en downloaders de Python, luego una API y después una migración a Rust escrita a mano como POC y hobby. Cuando los LLMs llegaron al mainstream desempolvé el proyecto y en nueve meses se volvió un reproductor open source de referencia — aproximadamente mitad núcleo escrito a mano y mitad evolución asistida por IA.',
+      'No es un proyecto de fin de semana, y aun teniendo el código de QBZ no lo volqué en un prompt para pedir una copia. Cada crate se rige por ADRs, linters arquitectónicos automáticos, límites de memoria, pruebas de protocolo sans-I/O y suites QML, y se refactoriza, revisa y prueba continuamente con DACs reales.',
+      'Los textos en inglés y español los reviso directamente, y contribuidores nativos han revisado chino tradicional y alemán. Las demás traducciones empezaron asistidas por IA y cualquier corrección nativa es bienvenida. Las contribuciones comunitarias con IA también lo son; {contributing} explica cómo declarar los modelos usados.',
+      'Entre los agentes usados están Opus, Fable, Astra, Sol, Kimi 3 y Neon. No hay una proporción fija; cambia según la versión y el trabajo de cada semana.',
+    ],
+    backHome: '← Volver a Chilpa',
+  },
+  footer: {
+    source: 'GitHub',
+    discussions: 'Discussions',
+    reddit: 'Reddit',
+    sponsors: 'Sponsors',
+    kofi: 'Ko-fi',
+    story: 'Historia',
+    downloads: 'Descargas',
+  },
+  lightbox: {
+    label: 'Vista ampliada de captura',
+    close: 'Esc / Cerrar',
+  },
   notFound: 'Esta página no existe.',
   captures: {
     pending: 'Captura pendiente · {name}',
+    'hero-split': {
+      name: 'Ventana principal (claro y oscuro)',
+      alt: 'Pantalla de inicio de Chilpa dividida en diagonal entre modo oscuro y claro, mostrando álbumes recientes, playlists, pistas más escuchadas y barra de reproducción',
+    },
     'main-window': {
       name: 'Ventana principal',
       alt: 'Ventana principal de Chilpa: inicio con los discos agregados y escuchados hace poco, la barra lateral y el reproductor con un disco sonando',
+    },
+    'signal-path': {
+      name: 'Ruta de señal de audio y salida',
+      alt: 'Diálogo Audio and output mostrando la ruta de señal en vivo, normalización, preset DSP, formato de salida y lectura del endpoint',
     },
     'output-indicator': {
       name: 'Indicador de salida',
@@ -187,21 +372,53 @@ export default {
       name: 'HiFi Wizard',
       alt: 'HiFi Wizard en el paso Review & Apply, con los comandos de PipeWire para el DAC detectado, que Chilpa nunca escribe por su cuenta',
     },
-    'artist-page': {
-      name: 'Página de artista',
-      alt: 'Página de artista con sus pistas populares, el último lanzamiento y el panel Network con sellos y artistas similares',
+    'genres-metal': {
+      name: 'Géneros › Rock › Metal',
+      alt: 'Vista de Géneros de Chilpa para Rock › Metal con cabecera curada, explorador circular de subgéneros y álbumes de la biblioteca',
     },
     'library-refine': {
       name: 'Biblioteca con Refine abierto',
       alt: 'Biblioteca con Refine abierto: una condición sobre un campo de la biblioteca y los discos que la cumplen',
     },
+    compositions: {
+      name: 'Composiciones',
+      alt: 'Vista de Composiciones agrupando obras clásicas por compositor, periodo, forma y número de grabaciones, con waveform de búsqueda a todo lo ancho',
+    },
+    'artist-page': {
+      name: 'Página de artista',
+      alt: 'Página de artista con sus pistas populares, el último lanzamiento y el panel Network con sellos y artistas similares',
+    },
     devices: {
       name: 'Device Sync',
-      alt: 'Página de Device Sync con un perfil guardado de microSD de un FiiO M21, las pestañas Music, Synced music y Changes, y una lista de playlists seleccionadas para sincronizar',
+      alt: 'Vista de Device Sync con un FiiO M21 conectado por USB, desglose de espacio por origen y rejilla de álbumes en el reproductor',
+    },
+    'immersive-terrain': {
+      name: 'Visualizador inmersivo 3D',
+      alt: 'Vista inmersiva a pantalla completa con visualizador 3D wireframe de espectro de audio y controles mínimos',
+    },
+    'layout-lyrics': {
+      name: 'Layout flexible y letras traducidas',
+      alt: 'Espacio de trabajo de Chilpa con barra lateral colapsada, barra de reproducción arriba y panel derecho de letras con japonés, romanización y traducción al español',
     },
     immersive: {
       name: 'Vista inmersiva',
       alt: 'Vista inmersiva: la línea actual de la letra junto a la portada, sobre un fondo tomado de ella',
+    },
+    'dsp-eq': {
+      name: 'EQ Paramétrico de Chilpa DSP',
+      alt: 'Ventana de Chilpa DSP mostrando la curva de ecualización paramétrica para el preset Sennheiser HD650 y los filtros activos',
+    },
+    'plugins-manager': {
+      name: 'Gestor de plugins',
+      alt: 'Ajustes › Plugins listando plugins oficiales y de terceros con instalación desde ZIP y gestión de repositorios',
+    },
+    'plugin-chilpa-nest': {
+      name: 'Plugin Chilpa Nest',
+      alt: 'Plugin Chilpa Nest mostrando un estante virtual de lomos de CD, portada abierta y deck hi-fi de reproducción',
+    },
+    'timeline-2022-2026': {
+      name: 'Infografía línea de tiempo 2022–2026',
+      alt: 'Infografía: De qobuz-dl a Chilpa — 4 años de evolución de un reproductor de audio bit-perfect (2022–2026), desde Python y Rust con ALSA directo pasando por QBZ (Tauri, Slint, Qt 6) y ADRs hasta Chilpa v0.1.1',
     },
     'settings-privacy': {
       name: 'Ajustes › Integraciones',

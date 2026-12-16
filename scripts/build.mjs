@@ -24,6 +24,8 @@ import {
   robotsTxt,
   rootPage,
   sitemap,
+  storyPage,
+  storyPath,
   themeScript,
 } from '../src/pages.mjs'
 import { buildDownloads, fetchReleases, stableReleases } from '../src/releases.mjs'
@@ -113,6 +115,12 @@ for (const lang of site.languages) {
   writeFileSync(
     join(downloadsDir, 'index.html'),
     downloadsPage({ t: locales[lang], lang, locales, downloads, releases, captures, assets, csp: contentSecurityPolicy([themeScript]) }),
+  )
+  const storyDir = join(dist, storyPath(locales[lang]))
+  mkdirSync(storyDir, { recursive: true })
+  writeFileSync(
+    join(storyDir, 'index.html'),
+    storyPage({ t: locales[lang], lang, locales, downloads, releases, captures, assets, csp: contentSecurityPolicy([themeScript]) }),
   )
 }
 

@@ -13,6 +13,8 @@ export const site = {
     discussions: 'https://github.com/vicrodh/chilpa/discussions',
     issues: 'https://github.com/vicrodh/chilpa/issues',
     reddit: 'https://www.reddit.com/r/Chilpa/',
+    sponsors: 'https://github.com/sponsors/vicrodh',
+    kofi: 'https://ko-fi.com/vicrodh',
     sdk: 'https://github.com/vicrodh/chilpa-plugins-sdk',
     catalog: 'https://github.com/vicrodh/chilpa-plugins',
     qbz: 'https://github.com/vicrodh/qbz',
@@ -27,6 +29,7 @@ export const site = {
     goatcounter: { endpoint: 'https://blitzfc.goatcounter.com/count', script: '//gc.zgo.at/count.js', scriptOrigin: 'https://gc.zgo.at', origin: 'https://blitzfc.goatcounter.com' },
   },
   plugins: [
+    { id: 'nest', repo: 'chilpa-plugins', icon: 'disc' },
     { id: 'radio', repo: 'chilpa-pg-radio', icon: 'radio' },
     { id: 'podcasts', repo: 'chilpa-pg-podcasts', icon: 'microphone-2' },
     { id: 'dsp', repo: 'chilpa-pg-dsp', icon: 'adjustments' },

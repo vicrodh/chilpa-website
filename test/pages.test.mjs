@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import en from '../src/i18n/en.mjs'
 import es from '../src/i18n/es.mjs'
-import { downloadsPage, homePage, robotsTxt, rootPage, sitemap, themeScript } from '../src/pages.mjs'
+import { downloadsPage, homePage, robotsTxt, rootPage, sitemap, storyPage, themeScript } from '../src/pages.mjs'
 import { buildDownloads, formatSize } from '../src/releases.mjs'
 
 const locales = { es, en }
@@ -27,19 +27,44 @@ const releases = [
   { tag: 'v0.1.3', date: '2026-11-20', url: 'https://example.org/v0.1.3', notes: '', assets: [] },
 ]
 const downloads = buildDownloads(releases)
-const image = (file, width) => ({ file, width, height: Math.round(width / 1.6), variants: [{ file: file.replace('.webp', '-720w.webp'), width: 720 }] })
-const shot = { light: image('captures/main-window-light.webp', 1440), dark: image('captures/main-window-dark.webp', 1440) }
+const image = (file, width) => ({
+  file,
+  width,
+  height: Math.round(width / 1.6),
+  variants: [{ file: file.replace('.webp', '-720w.webp'), width: 720 }],
+})
+const dualShot = { light: image('captures/library-refine-light.webp', 1440), dark: image('captures/library-refine-dark.webp', 1440) }
+const singleShot = { light: image('captures/hero-split.webp', 1920), dark: image('captures/hero-split.webp', 1920) }
 const captures = Object.fromEntries(
-  ['main-window', 'output-indicator', 'hifi-wizard', 'artist-page', 'library-refine', 'devices', 'immersive', 'settings-privacy'].map((id) => [
+  [
+    'hero-split',
+    'main-window',
+    'signal-path',
+    'output-indicator',
+    'hifi-wizard',
+    'genres-metal',
+    'library-refine',
+    'compositions',
+    'artist-page',
+    'devices',
+    'immersive-terrain',
+    'layout-lyrics',
+    'immersive',
+    'dsp-eq',
+    'plugins-manager',
+    'plugin-chilpa-nest',
+    'timeline-2022-2026',
+    'settings-privacy',
+  ].map((id) => [
     id,
-    { shape: 'wide', byLanguage: { es: shot, en: shot } },
+    { shape: 'wide', byLanguage: { es: id === 'library-refine' ? dualShot : singleShot, en: id === 'library-refine' ? dualShot : singleShot } },
   ]),
 )
 const assets = { css: 'assets/site.css?v=1', js: 'assets/site.js?v=1', font: 'fonts/inter.woff2' }
 const context = (lang) => ({ t: locales[lang], lang, locales, downloads, releases, captures, assets, csp: "default-src 'none'" })
 const jsonLd = (page) => [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]))
 
-test('Windows is offered with its installer first, its requirement, sizes and notice', () => {
+test('Windows is offered with its installer first, its requirement, sizes and notice; Linux includes Gentoo overlay', () => {
   const windows = downloads.platforms.find((platform) => platform.id === 'windows')
   assert.deepEqual(windows.formats.map((format) => format.id), ['msi', 'zip'])
   assert.equal(windows.formats[0].recommended, true)
@@ -48,6 +73,8 @@ test('Windows is offered with its installer first, its requirement, sizes and no
   assert.match(windows.notice.es, /SmartScreen/)
   assert.equal(downloads.release.checksums, 'https://example.org/SHA256SUMS')
   assert.deepEqual(downloads.platforms.map((platform) => platform.id), ['linux', 'windows', 'macos'])
+  const linux = downloads.platforms.find((platform) => platform.id === 'linux')
+  assert.ok(linux.stores.some((store) => store.id === 'gentoo' && /chilpa-overlay/.test(store.command)))
   // Both macOS architectures: the plain label and the full requirement.
   const macos = downloads.platforms.find((platform) => platform.id === 'macos')
   assert.equal(macos.label, 'macOS')
@@ -55,7 +82,7 @@ test('Windows is offered with its installer first, its requirement, sizes and no
   assert.equal(formatSize(53_555_200, 'es'), '53.6 MB')
 })
 
-test('the downloads page lists every system, the checksums and the history, and links its translation', () => {
+test('the downloads page lists every system, Gentoo overlay, checksums and history, and links its translation', () => {
   for (const lang of ['es', 'en']) {
     const page = downloadsPage(context(lang))
     const own = lang === 'es' ? 'https://chilpa.app/es/descargas/' : 'https://chilpa.app/en/downloads/'
@@ -65,10 +92,12 @@ test('the downloads page lists every system, the checksums and the history, and 
     assert.match(page, /hreflang="x-default" href="https:\/\/chilpa.app\/en\/downloads\/"/)
     for (const id of ['linux', 'windows', 'macos']) assert.match(page, new RegExp(`id="download-${id}"`))
     assert.match(page, /Chilpa-0.1.4-windows-x86_64.zip/)
+    assert.match(page, /chilpa-overlay\.git/)
     assert.match(page, /53.6 MB/)
     assert.match(page, /href="https:\/\/example.org\/SHA256SUMS"/)
     assert.match(page, /data-changes/)
     assert.match(page, /aria-current="page"/)
+    assert.doesNotMatch(page, /\sstyle="/, 'CSP style-src self forbids inline styles')
     const [software] = jsonLd(page)
     assert.equal(software['@type'], 'SoftwareApplication')
     assert.equal(software.softwareVersion, '0.1.4')
@@ -77,25 +106,56 @@ test('the downloads page lists every system, the checksums and the history, and 
   }
 })
 
-test('the home page keeps a card per system under the old ids and leaves the history out', () => {
-  const page = homePage(context('es'))
-  for (const id of ['linux', 'windows', 'macos']) assert.match(page, new RegExp(`class="platform-card" id="download-${id}"`))
-  assert.doesNotMatch(page, /data-changes/)
-  assert.match(page, /href="\/es\/descargas\/"/)
-  assert.match(page, /<h1 id="hero-title">Reproductor de música bit-perfect para Linux, Windows y macOS\.<\/h1>/)
-  assert.deepEqual(jsonLd(page).map((data) => data['@type']), ['WebSite', 'SoftwareApplication'])
+test('the home page keeps a split card per system, Linux drawer, terminal+quarantine, lightbox and zero inline styles', () => {
+  for (const lang of ['es', 'en']) {
+    const page = homePage(context(lang))
+    for (const id of ['linux', 'windows', 'macos']) assert.match(page, new RegExp(`class="platform-card dl-card" id="download-${id}"`))
+    assert.match(page, /id="linux-drawer"/)
+    assert.match(page, /id="flyout-windows"/)
+    assert.match(page, /id="flyout-macos"/)
+    assert.match(page, /id="terminal-install"/)
+    assert.match(page, /xattr -dr com\.apple\.quarantine/)
+    assert.match(page, /id="shot-lightbox"/)
+    assert.match(page, /https:\/\/github\.com\/sponsors\/vicrodh/)
+    assert.match(page, /https:\/\/ko-fi\.com\/vicrodh/)
+    assert.doesNotMatch(page, /data-changes/)
+    assert.doesNotMatch(page, /\sstyle="/, 'CSP style-src self forbids inline styles')
+    assert.deepEqual(jsonLd(page).map((data) => data['@type']), ['WebSite', 'SoftwareApplication'])
+  }
+  const esPage = homePage(context('es'))
+  assert.match(esPage, /href="\/es\/descargas\/"/)
+  assert.match(esPage, /href="\/es\/historia\/"/)
+  assert.match(esPage, /<h1 id="hero-title">Tu música, bit\u2011perfect\.<br>Biblioteca local y tus propios servidores\.<\/h1>/)
 })
 
-test('the hidden theme capture is lazy and the shown one has priority, with narrower copies', () => {
+test('the story page renders in both languages with timeline poster, accessible text, AI disclosure and no inline styles', () => {
+  for (const lang of ['es', 'en']) {
+    const page = storyPage(context(lang))
+    const own = lang === 'es' ? 'https://chilpa.app/es/historia/' : 'https://chilpa.app/en/story/'
+    assert.match(page, new RegExp(`<link rel="canonical" href="${own}">`))
+    assert.match(page, /hreflang="es" href="https:\/\/chilpa.app\/es\/historia\/"/)
+    assert.match(page, /hreflang="en" href="https:\/\/chilpa.app\/en\/story\/"/)
+    assert.match(page, /id="ai"/)
+    assert.match(page, /id="shot-lightbox"/)
+    assert.match(page, /class="timeline-details"/)
+    assert.doesNotMatch(page, /<\/(?:p|li)>,/, 'no stray array join commas in story HTML')
+    assert.doesNotMatch(page, /\sstyle="/, 'CSP style-src self forbids inline styles')
+  }
+})
+
+test('hero capture has high priority and srcset; dual-theme showcase captures keep hidden theme lazy', () => {
   const page = homePage(context('en'))
-  const hero = page.slice(page.indexOf('class="hero-capture"'))
-  const light = hero.match(/<img class="capture theme-light"[^>]*>/)[0]
-  const dark = hero.match(/<img class="capture theme-dark"[^>]*>/)[0]
+  const hero = page.slice(page.indexOf('class="hero-frame hero-capture"'))
+  const heroImg = hero.match(/<img class="capture"[^>]*>/)[0]
+  assert.match(heroImg, /fetchpriority="high"/)
+  assert.match(heroImg, /srcset="\/captures\/hero-split-720w\.webp\?v=\w+ 720w, \/captures\/hero-split\.webp\?v=\w+ 1920w"/)
+  assert.match(heroImg, /sizes="/)
+  const refine = page.slice(page.indexOf('id="panel-refine"'))
+  const light = refine.match(/<img class="capture theme-light"[^>]*>/)[0]
+  const dark = refine.match(/<img class="capture theme-dark"[^>]*>/)[0]
   assert.match(light, /loading="lazy"/)
   assert.doesNotMatch(light, /fetchpriority/)
-  assert.match(dark, /fetchpriority="high"/)
-  assert.match(dark, /srcset="\/captures\/main-window-dark-720w.webp\?v=\w+ 720w, \/captures\/main-window-dark.webp\?v=\w+ 1440w"/)
-  assert.match(dark, /sizes="/)
+  assert.match(dark, /loading="lazy"/)
 })
 
 test('structured data cannot close its script element', () => {
@@ -104,10 +164,17 @@ test('structured data cannot close its script element', () => {
   assert.equal(jsonLd(page)[1].description, '</script><b>')
 })
 
-test('the sitemap lists the four pages with their translations, and robots.txt points to it', () => {
+test('the sitemap lists the six pages with their translations, and robots.txt points to it', () => {
   const xml = sitemap(locales, downloads.release)
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
-  assert.deepEqual(locs, ['https://chilpa.app/es/', 'https://chilpa.app/en/', 'https://chilpa.app/es/descargas/', 'https://chilpa.app/en/downloads/'])
+  assert.deepEqual(locs, [
+    'https://chilpa.app/es/',
+    'https://chilpa.app/en/',
+    'https://chilpa.app/es/descargas/',
+    'https://chilpa.app/en/downloads/',
+    'https://chilpa.app/es/historia/',
+    'https://chilpa.app/en/story/',
+  ])
   assert.equal((xml.match(/<lastmod>2026-12-06<\/lastmod>/g) ?? []).length, 2)
   assert.equal(robotsTxt(), 'User-agent: *\nAllow: /\n\nSitemap: https://chilpa.app/sitemap.xml\n')
   const root = rootPage({ locales, assets, csp: '' })
