@@ -25,10 +25,7 @@ export default {
     title: 'Your music, bit\u2011perfect.',
     titleLine2: 'Local libraries and your own servers.',
     lead: 'Open-source Rust and Qt 6 desktop player built for large collections. Direct DAC output, native DSD, hierarchical genre taxonomy, Jellyfin, Plex and Navidrome, real-time parametric DSP and sandboxed plugins. Free, MIT, offline-first.',
-    downloadFor: 'Download for {platform}',
-    terminalAndMac: 'Terminal installer & macOS quarantine',
-    allDownloads: 'All packages & SHA-256',
-    story: 'Story',
+    download: 'Download',
   },
   features: {
     title: 'Features',

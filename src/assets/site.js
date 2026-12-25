@@ -43,48 +43,6 @@
     })
   }
 
-  // Platform and architecture detection for the hero download buttons.
-  const detectPlatform = () => {
-    const agent = navigator.userAgent
-    if (/Android|iPhone|iPad|iPod/i.test(agent)) return null
-    const name = `${navigator.userAgentData?.platform ?? ''} ${navigator.platform ?? ''} ${agent}`
-    if (/Mac/i.test(name)) return navigator.maxTouchPoints > 1 ? null : 'macos'
-    if (/Win/i.test(name)) return 'windows'
-    if (/Linux|X11|CrOS/i.test(name)) return 'linux'
-    return null
-  }
-
-  const detectArch = async () => {
-    const data = navigator.userAgentData
-    if (data?.getHighEntropyValues) {
-      try {
-        const { architecture } = await data.getHighEntropyValues(['architecture'])
-        if (architecture === 'arm') return 'arm64'
-        if (architecture === 'x86') return 'x86_64'
-      } catch {
-        // Fall through to userAgent sniffing.
-      }
-    }
-    return /aarch64|arm64|armv8/i.test(navigator.userAgent) ? 'arm64' : null
-  }
-
-  const hero = document.querySelector('[data-hero]')
-  if (hero) {
-    const buttons = [...hero.querySelectorAll('[data-platform]')]
-    const match = buttons.find((button) => button.dataset.platform === detectPlatform())
-    if (match) {
-      if (!match.classList.contains('btn-primary')) {
-        for (const button of buttons) button.classList.remove('btn-primary')
-        match.classList.add('btn-primary')
-        hero.prepend(match)
-      }
-      detectArch().then((arch) => {
-        const url = arch && match.getAttribute(`data-href-${arch}`)
-        if (url) match.href = url
-      })
-    }
-  }
-
   // Interactive Feature Showcase tabs.
   const tabBar = document.querySelector('[data-tabs]')
   if (tabBar) {

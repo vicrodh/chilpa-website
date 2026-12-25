@@ -212,34 +212,14 @@ function commandRow({ t }, { label = null, command, single = false }) {
   return html`<div class="cmd-row${single ? ' cmd-single' : ''}">${label ? html`<span class="cmd-tag">${label}</span>` : ''}<pre class="cmd-code"><code>${command}</code></pre><button type="button" class="copy-btn js-only" data-copy="${command}" data-label-copied="${t.platforms.copied}" aria-label="${t.platforms.copy}" title="${t.platforms.copy}"><span class="when-idle">${t.platforms.copy}</span><span class="when-copied">${t.platforms.copied}</span></button></div>`
 }
 
-function heroActions(ctx) {
-  const { t, downloads } = ctx
-  const entries = downloads.platforms.length
-    ? downloads.platforms
-    : platformConfig.map((platform) => ({
-        id: platform.id,
-        icon: platform.icon,
-        label: platform.labelArm64Only ?? platform.label,
-        hero: { byArch: {}, url: site.links.latestRelease },
-      }))
-  return entries.map((platform, index) => {
-    const archLinks = Object.entries(platform.hero.byArch).map(([arch, url]) => raw(` data-href-${arch}="${escape(url)}"`))
-    return html`<a class="btn${index === 0 ? ' btn-primary' : ''}" href="${platform.hero.url}" data-platform="${platform.id}"${archLinks}>${icon('download', 'when-primary')}<span class="when-primary">${fill(t.hero.downloadFor, { platform: platform.label })}</span><span class="when-secondary">${platform.label}</span></a>`
-  })
-}
-
 function hero(ctx) {
-  const { t, downloads } = ctx
-  const release = downloads.release
+  const { t } = ctx
   return html`<section class="hero" aria-labelledby="hero-title">
 <div class="wrap">
 <h1 id="hero-title">${t.hero.title}<br>${t.hero.titleLine2}</h1>
 <p class="hero-lead">${t.hero.lead}</p>
-<div class="hero-actions" data-hero>
-${heroActions(ctx)}
-</div>
-<div class="hero-sublinks">
-${release ? html`<a href="${release.url}" class="meta-mono">${release.tag}</a><span>·</span>` : ''}<a href="#terminal-install">${t.hero.terminalAndMac}</a><span>·</span><a href="${href(downloadsPath(t))}">${t.hero.allDownloads}</a><span>·</span><a href="${href(storyPath(t))}">${t.hero.story}</a>
+<div class="hero-actions">
+<a class="btn btn-primary" href="#downloads">${icon('download')}<span>${t.hero.download}</span></a>
 </div>
 <div class="hero-frame hero-capture">
 ${capture(ctx, 'hero-split', { eager: true, zoom: t.captures['hero-split'].name })}

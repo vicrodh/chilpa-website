@@ -25,10 +25,7 @@ export default {
     title: 'Tu música, bit\u2011perfect.',
     titleLine2: 'Biblioteca local y tus propios servidores.',
     lead: 'Reproductor de escritorio abierto en Rust y Qt 6 diseñado para colecciones grandes. Salida directa al DAC, DSD nativo, taxonomía jerárquica de géneros, Jellyfin, Plex y Navidrome, DSP paramétrico en tiempo real y plugins en sandbox. Libre, MIT, offline-first.',
-    downloadFor: 'Descargar para {platform}',
-    terminalAndMac: 'Instalador de terminal y cuarentena macOS',
-    allDownloads: 'Todos los paquetes y SHA-256',
-    story: 'Historia',
+    download: 'Descargar',
   },
   features: {
     title: 'Funciones',
