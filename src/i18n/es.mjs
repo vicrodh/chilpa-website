@@ -233,10 +233,18 @@ export default {
     flathubNote:
       'El Flatpak sale del repositorio propio de Chilpa. Chilpa se enviará a Flathub cuando la aplicación esté más madura y estable.',
     terminalTitle: 'Instala desde la terminal (Linux y macOS)',
-    quarantineTitle: 'Primer arranque en macOS (quitar marca de cuarentena una vez)',
+    quarantineTitle: 'macOS bloquea el DMG o Chilpa',
     quarantineNote:
-      'Todavía sin notarizar por Apple. Si macOS no deja abrir Chilpa, quita el atributo de cuarentena según cómo instalaste:',
-    quarantine: { installer: 'Instalaste con el script', manual: 'Instalaste desde DMG o ZIP' },
+      'Apple todavía no notariza Chilpa, así que macOS puede negarse a abrirlo la primera vez, y algunas versiones tampoco abren el DMG. Permítelo de cualquiera de estas formas:',
+    quarantineTerminal: 'Desde la terminal',
+    quarantine: { dmg: 'El DMG no abre', installer: 'Instalaste con el script', manual: 'Instalaste desde DMG o ZIP' },
+    quarantineSettings: 'Desde Ajustes del Sistema',
+    quarantineSteps: [
+      'Abre el DMG o Chilpa una vez y cierra el aviso. No lo muevas a la Papelera.',
+      'Entra a Ajustes del Sistema > Privacidad y seguridad y baja hasta Seguridad.',
+      'Junto al mensaje sobre Chilpa, elige Abrir de todos modos y confirma con tu contraseña. El botón dura cerca de una hora después del intento.',
+      'Si macOS bloquea Chilpa después del DMG, repite los pasos con la app.',
+    ],
     copy: 'Copiar',
     copied: 'Copiado',
     unavailable: 'Los paquetes están en la página de releases en GitHub.',

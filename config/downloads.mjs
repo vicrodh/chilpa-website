@@ -48,6 +48,7 @@ export const platforms = [
     labelArm64Only: 'macOS (Apple Silicon)',
     // Commands that clear the quarantine flag, by how the app got there.
     quarantine: [
+      { id: 'dmg', command: 'xattr -d com.apple.quarantine ~/Downloads/Chilpa-*.dmg' },
       { id: 'installer', command: 'xattr -dr com.apple.quarantine ~/Applications/Chilpa.app' },
       { id: 'manual', command: 'xattr -dr com.apple.quarantine /Applications/Chilpa.app' },
     ],

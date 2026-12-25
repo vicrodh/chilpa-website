@@ -115,6 +115,8 @@ test('the home page keeps a split card per system, Linux drawer, terminal+quaran
     assert.match(page, /id="flyout-macos"/)
     assert.match(page, /id="terminal-install"/)
     assert.match(page, /xattr -dr com\.apple\.quarantine/)
+    assert.match(page, /xattr -d com\.apple\.quarantine ~\/Downloads\/Chilpa-\*\.dmg/)
+    assert.match(page, /<ol class="terminal-steps">/)
     assert.match(page, /id="shot-lightbox"/)
     assert.match(page, /https:\/\/github\.com\/sponsors\/vicrodh/)
     assert.match(page, /https:\/\/ko-fi\.com\/vicrodh/)

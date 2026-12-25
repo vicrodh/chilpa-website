@@ -499,9 +499,12 @@ ${commandRow(ctx, { command: site.installCommand, single: true })}
 ${quarantine.length ? html`<div class="terminal-group">
 <p class="terminal-label">${t.platforms.quarantineTitle}</p>
 <p class="terminal-note">${t.platforms.quarantineNote}</p>
+<p class="terminal-way">${t.platforms.quarantineTerminal}</p>
 <div class="cmd-stack">
 ${quarantine.map((entry) => commandRow(ctx, { label: t.platforms.quarantine[entry.id], command: entry.command }))}
 </div>
+<p class="terminal-way">${t.platforms.quarantineSettings}</p>
+<ol class="terminal-steps">${t.platforms.quarantineSteps.map((step) => html`<li>${step}</li>`)}</ol>
 </div>` : ''}
 </div>`
 }

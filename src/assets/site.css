@@ -979,6 +979,20 @@ img[data-zoom] {
   line-height: 1.45;
 }
 
+.terminal-way {
+  margin: 14px 0 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.terminal-steps {
+  margin: 0;
+  padding-left: 1.3em;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
 .terminal-group > .terminal-note {
   margin: 0 0 10px;
 }
